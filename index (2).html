@@ -1,0 +1,2971 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>So'z Yomg'iri — O'zbekcha-Inglizcha O'yin</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg-deep: #0b1021;
+      --bg-card: rgba(19, 25, 48, 0.86);
+      --border: rgba(148, 163, 184, 0.16);
+      --cyan: #22d3ee;
+      --cyan-glow: rgba(34, 211, 238, 0.45);
+      --orange: #f97316;
+      --orange-glow: rgba(249, 115, 22, 0.55);
+      --rose: #f43f5e;
+      --emerald: #34d399;
+      --purple: #6366f1;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 60% 20%, #1a2142 0%, #0f152c 55%, #090d1c 100%);
+      color: var(--text);
+      user-select: none;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 238px minmax(0, 1fr);
+      gap: 14px;
+      width: 100%;
+      height: 100dvh;
+      padding: 14px;
+      overflow: hidden;
+    }
+
+    /* Left Sidebar */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px 14px;
+      overflow-y: auto;
+      backdrop-filter: blur(10px);
+    }
+
+    .side-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .player-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 2px;
+    }
+
+    .player-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #3b82f6, #06b6d4);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+
+    .player-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+      background: transparent;
+      border: none;
+      outline: none;
+      width: 100%;
+      min-width: 0;
+      padding: 2px 4px;
+      border-radius: 6px;
+    }
+
+    .player-name:focus {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .level-card {
+      background: linear-gradient(135deg, #2563eb, #38bdf8);
+      border-radius: 14px;
+      padding: 11px 12px;
+      box-shadow: 0 8px 22px rgba(37, 99, 235, 0.28);
+    }
+
+    .level-card .lvl-top {
+      font-size: 14px;
+      font-weight: 800;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .level-card .lvl-sub {
+      font-size: 12px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.9);
+      margin-top: 2px;
+    }
+
+    .mode-pill-side {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(34, 211, 238, 0.25);
+      border-radius: 12px;
+      padding: 9px 11px;
+      font-size: 12px;
+    }
+
+    .mode-pill-side .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .mode-pill-side .k {
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .mode-pill-side .v {
+      color: var(--cyan);
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .mini-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 14px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mini-card .left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: #cbd5e1;
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .mini-card .val {
+      color: #fff;
+      font-weight: 800;
+    }
+
+    .mini-card .val.emerald { color: var(--emerald); }
+    .mini-card .val.amber { color: #fbbf24; }
+
+    .hearts-panel {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .hearts-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .heart-cell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 22px;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .heart-cell.lost {
+      opacity: 0.18;
+      transform: scale(0.8);
+    }
+
+    .side-footer {
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .side-btn {
+      width: 100%;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(30, 41, 59, 0.65);
+      color: #cbd5e1;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .side-btn:hover {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--cyan);
+      color: #fff;
+    }
+
+    /* Main Arena Column */
+    .arena-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+      min-height: 0;
+      height: 100%;
+    }
+
+    .stage {
+      flex: 1 1 auto;
+      position: relative;
+      min-height: 0;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      background: linear-gradient(180deg, #10162d 0%, #141c38 65%, #111830 100%);
+      box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.35);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Mobile top HUD */
+    .mobile-hud {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 8px 12px;
+      flex-shrink: 0;
+    }
+
+    .m-stat {
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    /* Bottom controls */
+    .control-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .input-wrap {
+      position: relative;
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-icon {
+      position: absolute;
+      left: 14px;
+      font-size: 16px;
+      pointer-events: none;
+      opacity: 0.85;
+    }
+
+    .answer-input {
+      width: 100%;
+      height: 50px;
+      border-radius: 14px;
+      border: 2px solid rgba(34, 211, 238, 0.72);
+      background: rgba(15, 23, 42, 0.92);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 600;
+      padding: 0 16px 0 42px;
+      outline: none;
+      box-shadow: 0 0 18px rgba(34, 211, 238, 0.16);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .answer-input::placeholder {
+      color: rgba(148, 163, 184, 0.72);
+      font-weight: 500;
+    }
+
+    .answer-input:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 22px rgba(34, 211, 238, 0.34);
+    }
+
+    .answer-input:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .answer-input.shake {
+      animation: shake 0.28s ease;
+      border-color: var(--rose);
+      box-shadow: 0 0 18px rgba(244, 63, 94, 0.35);
+    }
+
+    .answer-input.matched {
+      border-color: var(--emerald);
+      box-shadow: 0 0 20px rgba(52, 211, 153, 0.4);
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      50% { transform: translateX(6px); }
+      75% { transform: translateX(-4px); }
+    }
+
+    .skip-btn {
+      height: 50px;
+      padding: 0 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      background: rgba(30, 41, 59, 0.92);
+      color: #f8fafc;
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .skip-btn:hover:not(:disabled) {
+      background: rgba(51, 65, 85, 0.95);
+      border-color: rgba(244, 63, 94, 0.55);
+    }
+
+    .skip-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .skip-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .pause-fab {
+      width: 50px;
+      height: 50px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, #6366f1, #a855f7);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 6px 20px rgba(99, 102, 241, 0.35);
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+
+    .pause-fab:hover { filter: brightness(1.1); }
+    .pause-fab:active { transform: scale(0.95); }
+
+    /* Overlay cards */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(9, 13, 28, 0.78);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 20;
+      overflow-y: auto;
+    }
+
+    .overlay.hidden {
+      display: none;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 490px;
+      max-height: 100%;
+      overflow-y: auto;
+      background: rgba(18, 25, 48, 0.96);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 20px;
+      padding: 22px 22px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(34, 211, 238, 0.14);
+      border: 1px solid rgba(34, 211, 238, 0.38);
+      color: var(--cyan);
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .card h1 {
+      margin: 0 0 6px;
+      font-size: 25px;
+      color: #fff;
+    }
+
+    .card p {
+      margin: 0 0 14px;
+      color: #cbd5e1;
+      font-size: 13.5px;
+      line-height: 1.45;
+    }
+
+    .section-title {
+      text-align: left;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+      margin: 12px 0 6px;
+    }
+
+    .selector-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+
+    .topic-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .sel-btn {
+      padding: 9px 8px;
+      border-radius: 11px;
+      border: 1px solid rgba(148, 163, 184, 0.26);
+      background: rgba(15, 23, 42, 0.72);
+      color: #cbd5e1;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .sel-btn:hover {
+      border-color: rgba(34, 211, 238, 0.55);
+      color: #fff;
+    }
+
+    .sel-btn.active {
+      background: rgba(34, 211, 238, 0.2);
+      border-color: var(--cyan);
+      color: #fff;
+      box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.25);
+    }
+
+    .sel-btn.mode-fast.active {
+      background: rgba(249, 115, 22, 0.22);
+      border-color: var(--orange);
+      box-shadow: 0 0 0 1px rgba(249, 115, 22, 0.3);
+    }
+
+    .topic-btn {
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      background: rgba(15, 23, 42, 0.7);
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .topic-btn:hover {
+      border-color: var(--cyan);
+      color: #fff;
+    }
+
+    .topic-btn.active {
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.75), rgba(6, 182, 212, 0.75));
+      border-color: rgba(125, 211, 252, 0.7);
+      color: #fff;
+    }
+
+    .primary-btn {
+      width: 100%;
+      height: 46px;
+      margin-top: 6px;
+      border: none;
+      border-radius: 13px;
+      background: linear-gradient(90deg, #06b6d4, #3b82f6);
+      color: #fff;
+      font-size: 15.5px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(6, 182, 212, 0.32);
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+
+    .primary-btn:hover { filter: brightness(1.08); }
+    .primary-btn:active { transform: scale(0.98); }
+
+    .secondary-btn {
+      width: 100%;
+      height: 40px;
+      margin-top: 8px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.26);
+      background: transparent;
+      color: #cbd5e1;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .secondary-btn:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .summary-box {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 12px;
+      padding: 10px 6px;
+    }
+
+    .summary-box .k {
+      font-size: 11px;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .summary-box .v {
+      font-size: 18px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .mini-tip {
+      margin-top: 10px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    /* Toast banner */
+    .toast {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(249, 115, 22, 0.65);
+      color: #fff;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 8;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Competition HUD badges inside arena */
+    .comp-timer {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.88);
+      border: 1.5px solid rgba(56, 189, 248, 0.6);
+      color: #f8fafc;
+      font-size: 16px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      padding: 5px 16px;
+      border-radius: 999px;
+      z-index: 7;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+      display: none;
+      align-items: center;
+      gap: 6px;
+    }
+    .comp-timer.show { display: inline-flex; }
+    .comp-timer.warn { border-color: #f97316; color: #fdba74; }
+    .comp-timer.danger { border-color: #f43f5e; color: #fda4af; animation: pulseDanger 0.9s infinite; }
+
+    @keyframes pulseDanger {
+      0%, 100% { transform: translateX(-50%) scale(1); }
+      50% { transform: translateX(-50%) scale(1.06); }
+    }
+
+    .live-board {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 175px;
+      background: rgba(12, 18, 38, 0.82);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 12px;
+      padding: 8px 10px;
+      z-index: 7;
+      display: none;
+      backdrop-filter: blur(6px);
+    }
+    .live-board.show { display: block; }
+    .live-board-title {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .live-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      padding: 2px 0;
+      gap: 6px;
+    }
+    .live-row.me { color: var(--cyan); font-weight: 800; }
+    .live-row .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .live-row .sc { font-variant-numeric: tabular-nums; font-weight: 700; color: #fbbf24; }
+
+    /* Lobby QR & Link */
+    .mp-grid {
+      display: grid;
+      grid-template-columns: 148px 1fr;
+      gap: 14px;
+      align-items: center;
+      text-align: left;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 14px;
+      padding: 12px;
+      margin: 10px 0 12px;
+    }
+    .qr-box {
+      width: 136px;
+      height: 136px;
+      background: #fff;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .qr-box img, .qr-box canvas {
+      max-width: 100%;
+      max-height: 100%;
+    }
+    .qr-fallback {
+      color: #0f172a;
+      font-size: 11px;
+      font-weight: 700;
+      text-align: center;
+      padding: 6px;
+    }
+    .room-code-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(30, 41, 59, 0.75);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      border-radius: 10px;
+      padding: 6px 10px;
+      margin-bottom: 8px;
+    }
+    .room-code-val {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--cyan);
+    }
+    .tiny-btn {
+      background: rgba(56, 189, 248, 0.18);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 700;
+      border-radius: 8px;
+      padding: 5px 9px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tiny-btn:hover { background: rgba(56, 189, 248, 0.32); }
+    .link-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .link-input {
+      flex: 1 1 auto;
+      min-width: 0;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(9, 13, 28, 0.85);
+      color: #e2e8f0;
+      font-size: 12px;
+      padding: 0 9px;
+      outline: none;
+    }
+    .bot-check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      color: #cbd5e1;
+      text-align: left;
+      margin: 8px 0 6px;
+      cursor: pointer;
+    }
+    .mp-note {
+      font-size: 11.5px;
+      color: #94a3b8;
+      text-align: left;
+      line-height: 1.4;
+      margin: 6px 0 10px;
+      background: rgba(249, 115, 22, 0.08);
+      border: 1px solid rgba(249, 115, 22, 0.26);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .players-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .p-chip {
+      background: rgba(34, 211, 238, 0.14);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      color: #e0f2fe;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .mp-btn {
+      width: 100%;
+      height: 42px;
+      margin-top: 8px;
+      border-radius: 12px;
+      border: 1px solid rgba(249, 115, 22, 0.55);
+      background: rgba(249, 115, 22, 0.18);
+      color: #fed7aa;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+    .mp-btn:hover { background: rgba(249, 115, 22, 0.3); color: #fff; }
+
+    /* Final Leaderboard Table */
+    .rank-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 210px;
+      overflow-y: auto;
+      margin: 10px 0 14px;
+      text-align: left;
+    }
+    .rank-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 11px;
+      padding: 8px 12px;
+      font-size: 13.5px;
+    }
+    .rank-item.top1 { border-color: #fbbf24; background: rgba(251, 191, 36, 0.12); }
+    .rank-item.top2 { border-color: #cbd5e1; background: rgba(203, 213, 225, 0.08); }
+    .rank-item.top3 { border-color: #f97316; background: rgba(249, 115, 22, 0.1); }
+    .rank-item.is-me { box-shadow: 0 0 0 1.5px rgba(34, 211, 238, 0.65); }
+    .rank-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .rank-pos { font-weight: 800; width: 24px; text-align: center; }
+    .rank-name { font-weight: 700; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .rank-score { font-weight: 800; color: #fbbf24; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+    /* Multiplayer 2-tab switcher (Duel / Guruh) */
+    .mp-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 8px 0 12px;
+    }
+    .mp-tab {
+      padding: 10px 10px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(148, 163, 184, 0.28);
+      background: rgba(15, 23, 42, 0.72);
+      color: #cbd5e1;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .mp-tab:hover { border-color: rgba(56, 189, 248, 0.55); color: #fff; }
+    .mp-tab.active.duel {
+      background: rgba(249, 115, 22, 0.2);
+      border-color: #f97316;
+      color: #fff;
+      box-shadow: 0 0 0 1px rgba(249, 115, 22, 0.28);
+    }
+    .mp-tab.active.group {
+      background: rgba(34, 211, 238, 0.2);
+      border-color: var(--cyan);
+      color: #fff;
+      box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.28);
+    }
+
+    .duel-dur-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin: 6px 0 10px;
+    }
+    .dur-btn {
+      padding: 7px 6px;
+      border-radius: 9px;
+      border: 1px solid rgba(148, 163, 184, 0.26);
+      background: rgba(15, 23, 42, 0.68);
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .dur-btn.active {
+      background: rgba(249, 115, 22, 0.24);
+      border-color: #f97316;
+      color: #fff;
+    }
+
+    /* Live 1v1 Duel scoreboard inside arena */
+    .duel-hud {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      pointer-events: none;
+      z-index: 7;
+    }
+    .duel-hud.show { display: flex; }
+    .duel-side {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(12, 18, 38, 0.86);
+      border: 1.5px solid rgba(34, 211, 238, 0.55);
+      border-radius: 12px;
+      padding: 6px 12px;
+      backdrop-filter: blur(6px);
+      min-width: 0;
+    }
+    .duel-side.opp {
+      border-color: rgba(249, 115, 22, 0.65);
+    }
+    .duel-side .d-name {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #e2e8f0;
+      max-width: 110px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .duel-side .d-hits {
+      font-size: 17px;
+      font-weight: 900;
+      color: var(--cyan);
+      font-variant-numeric: tabular-nums;
+    }
+    .duel-side.opp .d-hits {
+      color: #fb923c;
+    }
+
+    .duel-result-grid {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 10px;
+      align-items: center;
+      margin: 12px 0 16px;
+    }
+    .duel-card {
+      background: rgba(15, 23, 42, 0.84);
+      border: 1.5px solid rgba(148, 163, 184, 0.24);
+      border-radius: 14px;
+      padding: 12px 8px;
+    }
+    .duel-card.winner {
+      border-color: #fbbf24;
+      background: rgba(251, 191, 36, 0.12);
+    }
+    .duel-card .dc-name { font-size: 13px; font-weight: 700; color: #cbd5e1; margin-bottom: 4px; }
+    .duel-card .dc-hits { font-size: 28px; font-weight: 900; color: #fff; line-height: 1.1; }
+    .duel-card .dc-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .duel-vs { font-size: 15px; font-weight: 900; color: #fb923c; }
+
+    @media (max-width: 560px) {
+      .mp-grid { grid-template-columns: 1fr; }
+      .live-board { width: 138px; padding: 6px 8px; }
+    }
+
+    /* Responsive mobile */
+    @media (max-width: 780px) {
+      .layout {
+        grid-template-columns: 1fr;
+        padding: 10px;
+        gap: 10px;
+      }
+      .sidebar {
+        display: none;
+      }
+      .mobile-hud {
+        display: flex;
+      }
+      .skip-btn {
+        padding: 0 12px;
+        font-size: 13px;
+      }
+      .card {
+        padding: 18px 16px;
+      }
+      .selector-grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <!-- Left Sidebar -->
+    <aside class="sidebar">
+      <div>
+        <div class="side-label">O'yinchi</div>
+        <div class="player-box">
+          <span class="player-avatar">🎯</span>
+          <input id="playerNameInput" class="player-name" type="text" value="O'yinchi" maxlength="18" aria-label="O'yinchi ismi" />
+        </div>
+      </div>
+
+      <div class="level-card">
+        <div class="lvl-top">
+          <span id="sideLevelText">Daraja 1/100</span>
+          <span>🏆</span>
+        </div>
+        <div class="lvl-sub" id="sideRankText">Elementary</div>
+      </div>
+
+      <div class="mode-pill-side">
+        <div class="row">
+          <span class="k">Rejim:</span>
+          <span class="v" id="sideModeText">UZ → EN</span>
+        </div>
+        <div class="row">
+          <span class="k">Mavzu:</span>
+          <span class="v" id="sideTopicText">Barchasi</span>
+        </div>
+      </div>
+
+      <div class="mini-card">
+        <span class="left">⭐ Ball</span>
+        <span class="val amber" id="sideScoreEl">0</span>
+      </div>
+
+      <div class="mini-card">
+        <span class="left">✅ To'g'ri</span>
+        <span class="val emerald" id="sideProgressEl">0/10</span>
+      </div>
+
+      <div class="mini-card">
+        <span class="left">🏅 Rekord</span>
+        <span class="val" id="sideBestEl">0</span>
+      </div>
+
+      <div class="hearts-panel">
+        <div class="side-label">Jonlar</div>
+        <div class="hearts-grid" id="heartsGrid"></div>
+      </div>
+
+      <div class="side-footer">
+        <button class="side-btn" id="mpSideBtn" type="button">⚔️ Duel / Guruh</button>
+        <button class="side-btn" id="soundBtn" type="button">🔊 Ovoz: Yoniq</button>
+        <button class="side-btn" id="menuSideBtn" type="button">🏠 Menyu / Mavzu</button>
+      </div>
+    </aside>
+
+    <!-- Main Game Column -->
+    <div class="arena-col">
+      <!-- Compact HUD for narrow/mobile viewports -->
+      <div class="mobile-hud">
+        <span class="m-stat" style="color:#fbbf24">⭐ <span id="mScoreEl">0</span></span>
+        <span class="m-stat" style="color:#38bdf8">D.<span id="mLevelEl">1</span></span>
+        <span class="m-stat" style="color:#34d399">✅ <span id="mProgressEl">0/10</span></span>
+        <span class="m-stat" style="color:#fb7185">❤️ <span id="mLivesEl">10</span></span>
+      </div>
+
+      <main class="stage" id="stage">
+        <canvas id="gameCanvas"></canvas>
+        <div class="comp-timer" id="compTimerEl">⏱ <span id="compTimerText">05:00</span></div>
+        <div class="duel-hud" id="duelHudEl">
+          <div class="duel-side me">
+            <span class="d-name" id="duelMeName">Siz</span>
+            <span class="d-hits" id="duelMeHits">0</span>
+          </div>
+          <div class="duel-side opp">
+            <span class="d-hits" id="duelOppHits">0</span>
+            <span class="d-name" id="duelOppName">Raqib</span>
+          </div>
+        </div>
+        <div class="live-board" id="liveBoardEl">
+          <div class="live-board-title">Jonli Reyting</div>
+          <div id="liveBoardList"></div>
+        </div>
+        <div class="toast" id="toastEl"></div>
+
+        <!-- Start Overlay -->
+        <div class="overlay" id="startOverlay">
+          <div class="card">
+            <div class="badge">🎯 So'z Yomg'iri</div>
+            <h1>Rejim va mavzuni tanlang</h1>
+            <p id="modeDescText">Tepadan o'zbekcha so'z tushadi — inglizcha tarjimasini yozing.</p>
+
+            <div class="section-title">Rejim</div>
+            <div class="selector-grid-3" role="group" aria-label="Rejim">
+              <button class="sel-btn active" data-mode="uz-en" type="button">UZ → EN</button>
+              <button class="sel-btn" data-mode="en-uz" type="button">EN → UZ</button>
+              <button class="sel-btn mode-fast" data-mode="uz-uz" type="button">⚡ UZ → UZ</button>
+            </div>
+
+            <div class="section-title">Qiyinchilik</div>
+            <div class="selector-grid-3" role="group" aria-label="Daraja">
+              <button class="sel-btn active" data-diff="easy" type="button">Elementary</button>
+              <button class="sel-btn" data-diff="medium" type="button">Intermediate</button>
+              <button class="sel-btn" data-diff="hard" type="button">Advanced</button>
+            </div>
+
+            <div class="section-title">Mavzu</div>
+            <div class="topic-grid" id="topicGrid" role="group" aria-label="Mavzu"></div>
+
+            <button class="primary-btn" id="startBtn" type="button">Yakka o'yinni boshlash</button>
+            <button class="mp-btn" id="openMpBtn" type="button">⚔️ Multiplayer (Duel / Guruh)</button>
+            <div class="mini-tip" id="poolCountTip"></div>
+          </div>
+        </div>
+
+        <!-- Pause Overlay -->
+        <div class="overlay hidden" id="pauseOverlay">
+          <div class="card">
+            <div class="badge">⏸ Pauza</div>
+            <h1>O'yin to'xtatildi</h1>
+            <p>Davom etish uchun tugmani bosing yoki <code>Esc</code> ni bosing.</p>
+            <button class="primary-btn" id="resumeBtn" type="button">Davom ettirish</button>
+            <button class="secondary-btn" id="restartFromPauseBtn" type="button">Qayta boshlash</button>
+            <button class="secondary-btn" id="menuFromPauseBtn" type="button">Rejim / Mavzu tanlash</button>
+          </div>
+        </div>
+
+        <!-- Multiplayer Lobby Overlay (2 sections: Duel & Guruh) -->
+        <div class="overlay hidden" id="mpOverlay">
+          <div class="card">
+            <div class="badge" id="mpHeaderBadge">⚔️ Multiplayer</div>
+            <h1 id="mpHeaderTitle">Duel yoki Guruh</h1>
+
+            <div class="mp-tabs" role="tablist" aria-label="Multiplayer turi">
+              <button class="mp-tab duel active" id="tabDuelBtn" type="button">⚔️ Duel (1v1)</button>
+              <button class="mp-tab group" id="tabGroupBtn" type="button">👥 Guruh (5 min)</button>
+            </div>
+
+            <div class="mp-grid">
+              <div class="qr-box" id="qrBox"><span class="qr-fallback">QR kod</span></div>
+              <div>
+                <div class="room-code-bar">
+                  <div>
+                    <div style="font-size:10px;color:#94a3b8;font-weight:700;">XONA KODI</div>
+                    <div class="room-code-val" id="roomCodeEl">SOZ-1001</div>
+                  </div>
+                  <button class="tiny-btn" id="newRoomBtn" type="button">↻ Yangi</button>
+                </div>
+                <div style="font-size:11px;color:#94a3b8;font-weight:700;">Silka (o'yinchi uchun):</div>
+                <div class="link-row">
+                  <input id="roomLinkInput" class="link-input" type="text" readonly aria-label="Xona silkasi" />
+                  <button class="tiny-btn" id="copyLinkBtn" type="button">Nusxa</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Duel-specific options -->
+            <div id="duelOptionsBox">
+              <div class="section-title">Duel vaqti</div>
+              <div class="duel-dur-row">
+                <button class="dur-btn" data-dur="120" type="button">2 daqiqa</button>
+                <button class="dur-btn active" data-dur="180" type="button">3 daqiqa</button>
+                <button class="dur-btn" data-dur="300" type="button">5 daqiqa</button>
+              </div>
+              <div class="mp-note" style="margin-top:4px;">
+                <strong>Bitta umumiy maydon:</strong> ikkala o'yinchiga ham aynan bir xil so'zlar tushadi. Kim birinchi topsa, so'z ikkinchisidan ham yo'qoladi! Oxirida ko'p so'z topgan yutadi.
+              </div>
+            </div>
+
+            <!-- Shared players list -->
+            <div class="section-title">Xonadagi ishtirokchilar</div>
+            <div class="players-chips" id="lobbyPlayersEl"></div>
+
+            <label class="bot-check">
+              <input type="checkbox" id="useDemoBotsCheck" checked />
+              <span id="botCheckLabel">Raqib bot bilan sinash (1v1)</span>
+            </label>
+
+            <button class="primary-btn" id="startCompBtn" type="button">⚔️ Duelni boshlash</button>
+            <button class="secondary-btn" id="closeMpBtn" type="button">Orqaga</button>
+          </div>
+        </div>
+
+        <!-- Competition Ranking Overlay -->
+        <div class="overlay hidden" id="rankingOverlay">
+          <div class="card">
+            <div class="badge" id="rankBadge">🏆 Musobaqa tugadi</div>
+            <h1 id="rankTitle">Yakuniy Reyting</h1>
+            <div class="rank-list" id="finalRankList"></div>
+            <button class="primary-btn" id="compAgainBtn" type="button">Yana musobaqa (5 min)</button>
+            <button class="secondary-btn" id="compNextPlayerBtn" type="button">Keyingi o'quvchi (shu qurilma)</button>
+            <button class="secondary-btn" id="rankMenuBtn" type="button">Bosh menyu</button>
+          </div>
+        </div>
+
+        <!-- Game Over Overlay -->
+        <div class="overlay hidden" id="gameOverOverlay">
+          <div class="card">
+            <div class="badge" id="goBadge">⚡ O'yin tugadi</div>
+            <h1 id="goTitle">Yaxshi natija!</h1>
+            <div class="summary-grid">
+              <div class="summary-box">
+                <span class="k">Ball</span>
+                <span class="v" id="goScore">0</span>
+              </div>
+              <div class="summary-box">
+                <span class="k">To'g'ri</span>
+                <span class="v" id="goHits">0</span>
+              </div>
+              <div class="summary-box">
+                <span class="k">Rekord</span>
+                <span class="v" id="goBest">0</span>
+              </div>
+            </div>
+            <button class="primary-btn" id="retryBtn" type="button">Yana o'ynash</button>
+            <button class="secondary-btn" id="menuBtn" type="button">Rejim / Mavzu tanlash</button>
+          </div>
+        </div>
+      </main>
+
+      <!-- Bottom Control Bar -->
+      <footer class="control-bar">
+        <div class="input-wrap">
+          <span class="input-icon">✏️</span>
+          <input
+            id="answerInput"
+            class="answer-input"
+            type="text"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            spellcheck="false"
+            placeholder="Inglizcha tarjimasini yozing..."
+            disabled
+          />
+        </div>
+        <button id="skipBtn" class="skip-btn" type="button" title="Eng yaqin so'zni o'tkazib yuborish (1 jon)" disabled>
+          <span>⏭</span> Skip (1❤️)
+        </button>
+        <button id="pauseBtn" class="pause-fab" type="button" title="Pauza (Esc)" aria-label="Pauza">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" id="pauseIcon">
+            <rect x="6" y="5" width="4" height="14" rx="1"></rect>
+            <rect x="14" y="5" width="4" height="14" rx="1"></rect>
+          </svg>
+        </button>
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      // Mavzular ro'yxati (yangi so'z qo'shish juda oson!)
+      const TOPICS = [
+        { id: "all", label: "Barchasi" },
+        { id: "kundalik", label: "Kundalik" },
+        { id: "tabiat", label: "Tabiat" },
+        { id: "oila", label: "Oila va odamlar" },
+        { id: "talim", label: "Ta'lim va ish" },
+        { id: "sifatlar", label: "Sifatlar" },
+        { id: "texnologiya", label: "Texnologiya" }
+      ];
+
+      // So'zlar bazasi — foydalanuvchi yangi so'z tashlaganda shu yerga qo'shiladi
+      // Format: { uz: "o'zbekcha", en: ["inglizcha", "sinonim"], diff: "easy|medium|hard", topic: "mavzu_id" }
+      const WORDS = [
+        // Kundalik
+        { uz: "olma", en: ["apple"], diff: "easy", topic: "kundalik" },
+        { uz: "uy", en: ["house", "home"], diff: "easy", topic: "kundalik" },
+        { uz: "suv", en: ["water"], diff: "easy", topic: "kundalik" },
+        { uz: "non", en: ["bread"], diff: "easy", topic: "kundalik" },
+        { uz: "choy", en: ["tea"], diff: "easy", topic: "kundalik" },
+        { uz: "sut", en: ["milk"], diff: "easy", topic: "kundalik" },
+        { uz: "stol", en: ["table", "desk"], diff: "easy", topic: "kundalik" },
+        { uz: "stul", en: ["chair"], diff: "easy", topic: "kundalik" },
+        { uz: "eshik", en: ["door"], diff: "easy", topic: "kundalik" },
+        { uz: "oyna", en: ["window", "mirror"], diff: "easy", topic: "kundalik" },
+        { uz: "vaqt", en: ["time"], diff: "easy", topic: "kundalik" },
+        { uz: "mashina", en: ["car"], diff: "easy", topic: "kundalik" },
+        { uz: "shahar", en: ["city", "town"], diff: "easy", topic: "kundalik" },
+        { uz: "soat", en: ["clock", "watch", "hour"], diff: "medium", topic: "kundalik" },
+        { uz: "kalit", en: ["key"], diff: "medium", topic: "kundalik" },
+        { uz: "pul", en: ["money"], diff: "medium", topic: "kundalik" },
+        { uz: "bozor", en: ["market", "bazaar"], diff: "medium", topic: "kundalik" },
+        { uz: "ko'prik", en: ["bridge"], diff: "medium", topic: "kundalik" },
+        { uz: "sayohat", en: ["travel", "trip", "journey"], diff: "medium", topic: "kundalik" },
+
+        // Tabiat
+        { uz: "quyosh", en: ["sun"], diff: "easy", topic: "tabiat" },
+        { uz: "oy", en: ["moon", "month"], diff: "easy", topic: "tabiat" },
+        { uz: "yulduz", en: ["star"], diff: "easy", topic: "tabiat" },
+        { uz: "daraxt", en: ["tree"], diff: "easy", topic: "tabiat" },
+        { uz: "gul", en: ["flower"], diff: "easy", topic: "tabiat" },
+        { uz: "qor", en: ["snow"], diff: "easy", topic: "tabiat" },
+        { uz: "yomg'ir", en: ["rain"], diff: "easy", topic: "tabiat" },
+        { uz: "shamol", en: ["wind"], diff: "easy", topic: "tabiat" },
+        { uz: "daryo", en: ["river"], diff: "easy", topic: "tabiat" },
+        { uz: "tog'", en: ["mountain"], diff: "easy", topic: "tabiat" },
+        { uz: "mushuk", en: ["cat"], diff: "easy", topic: "tabiat" },
+        { uz: "it", en: ["dog"], diff: "easy", topic: "tabiat" },
+        { uz: "baliq", en: ["fish"], diff: "easy", topic: "tabiat" },
+        { uz: "qush", en: ["bird"], diff: "easy", topic: "tabiat" },
+        { uz: "osmon", en: ["sky"], diff: "medium", topic: "tabiat" },
+        { uz: "bulut", en: ["cloud"], diff: "medium", topic: "tabiat" },
+        { uz: "dengiz", en: ["sea", "ocean"], diff: "medium", topic: "tabiat" },
+        { uz: "o'rmon", en: ["forest", "woods"], diff: "medium", topic: "tabiat" },
+        { uz: "bog'", en: ["garden", "park"], diff: "medium", topic: "tabiat" },
+        { uz: "bahor", en: ["spring"], diff: "medium", topic: "tabiat" },
+        { uz: "yoz", en: ["summer"], diff: "medium", topic: "tabiat" },
+        { uz: "kuz", en: ["autumn", "fall"], diff: "medium", topic: "tabiat" },
+        { uz: "qish", en: ["winter"], diff: "medium", topic: "tabiat" },
+        { uz: "tabiat", en: ["nature"], diff: "hard", topic: "tabiat" },
+        { uz: "muhit", en: ["environment"], diff: "hard", topic: "tabiat" },
+
+        // Oila va odamlar
+        { uz: "do'st", en: ["friend"], diff: "easy", topic: "oila" },
+        { uz: "ona", en: ["mother", "mom"], diff: "easy", topic: "oila" },
+        { uz: "ota", en: ["father", "dad"], diff: "easy", topic: "oila" },
+        { uz: "aka", en: ["brother"], diff: "easy", topic: "oila" },
+        { uz: "opa", en: ["sister"], diff: "easy", topic: "oila" },
+        { uz: "qo'l", en: ["hand"], diff: "easy", topic: "oila" },
+        { uz: "ko'z", en: ["eye"], diff: "easy", topic: "oila" },
+        { uz: "yurak", en: ["heart"], diff: "easy", topic: "oila" },
+        { uz: "baxt", en: ["happiness", "joy"], diff: "medium", topic: "oila" },
+        { uz: "tinchlik", en: ["peace"], diff: "medium", topic: "oila" },
+        { uz: "orzu", en: ["dream"], diff: "medium", topic: "oila" },
+        { uz: "ishonch", en: ["trust", "confidence"], diff: "hard", topic: "oila" },
+        { uz: "sabr", en: ["patience"], diff: "hard", topic: "oila" },
+        { uz: "jasorat", en: ["courage", "bravery"], diff: "hard", topic: "oila" },
+        { uz: "yordam", en: ["help", "support"], diff: "hard", topic: "oila" },
+
+        // Ta'lim va ish
+        { uz: "kitob", en: ["book"], diff: "easy", topic: "talim" },
+        { uz: "maktab", en: ["school"], diff: "easy", topic: "talim" },
+        { uz: "qalam", en: ["pencil", "pen"], diff: "easy", topic: "talim" },
+        { uz: "ish", en: ["work", "job"], diff: "medium", topic: "talim" },
+        { uz: "bilim", en: ["knowledge"], diff: "medium", topic: "talim" },
+        { uz: "o'qituvchi", en: ["teacher"], diff: "medium", topic: "talim" },
+        { uz: "shifokor", en: ["doctor"], diff: "medium", topic: "talim" },
+        { uz: "talaba", en: ["student"], diff: "medium", topic: "talim" },
+        { uz: "savol", en: ["question"], diff: "medium", topic: "talim" },
+        { uz: "javob", en: ["answer", "reply"], diff: "medium", topic: "talim" },
+        { uz: "maqsad", en: ["goal", "purpose", "aim"], diff: "hard", topic: "talim" },
+        { uz: "qaror", en: ["decision"], diff: "hard", topic: "talim" },
+        { uz: "natija", en: ["result", "outcome"], diff: "hard", topic: "talim" },
+        { uz: "muammo", en: ["problem", "issue"], diff: "hard", topic: "talim" },
+        { uz: "yechim", en: ["solution"], diff: "hard", topic: "talim" },
+        { uz: "tajriba", en: ["experience"], diff: "hard", topic: "talim" },
+        { uz: "mas'uliyat", en: ["responsibility"], diff: "hard", topic: "talim" },
+        { uz: "muvaffaqiyat", en: ["success"], diff: "hard", topic: "talim" },
+        { uz: "imkoniyat", en: ["opportunity", "chance"], diff: "hard", topic: "talim" },
+
+        // Sifatlar
+        { uz: "yengil", en: ["light", "easy"], diff: "easy", topic: "sifatlar" },
+        { uz: "jingalak", en: ["curly"], diff: "easy", topic: "sifatlar" },
+        { uz: "tez", en: ["fast", "quick"], diff: "easy", topic: "sifatlar" },
+        { uz: "sekin", en: ["slow"], diff: "easy", topic: "sifatlar" },
+        { uz: "katta", en: ["big", "large"], diff: "easy", topic: "sifatlar" },
+        { uz: "kichik", en: ["small", "little"], diff: "easy", topic: "sifatlar" },
+        { uz: "issiq", en: ["hot", "warm"], diff: "easy", topic: "sifatlar" },
+        { uz: "sovuq", en: ["cold", "cool"], diff: "easy", topic: "sifatlar" },
+        { uz: "yangi", en: ["new"], diff: "medium", topic: "sifatlar" },
+        { uz: "eski", en: ["old"], diff: "medium", topic: "sifatlar" },
+        { uz: "toza", en: ["clean"], diff: "medium", topic: "sifatlar" },
+        { uz: "kuchli", en: ["strong"], diff: "medium", topic: "sifatlar" },
+        { uz: "erkin", en: ["free"], diff: "medium", topic: "sifatlar" },
+        { uz: "manzara (sahna)", en: ["scene", "scenery", "view"], diff: "medium", topic: "sifatlar" },
+
+        // Texnologiya
+        { uz: "texnologiya", en: ["technology"], diff: "hard", topic: "texnologiya" },
+        { uz: "dastur", en: ["program", "app", "software"], diff: "hard", topic: "texnologiya" },
+        { uz: "xotira", en: ["memory"], diff: "hard", topic: "texnologiya" },
+        { uz: "diqqat", en: ["attention", "focus"], diff: "hard", topic: "texnologiya" },
+        { uz: "aloqa", en: ["connection", "contact"], diff: "hard", topic: "texnologiya" },
+        { uz: "xato", en: ["mistake", "error"], diff: "medium", topic: "texnologiya" },
+        { uz: "kelajak", en: ["future"], diff: "hard", topic: "texnologiya" },
+        { uz: "taraqqiyot", en: ["progress", "development"], diff: "hard", topic: "texnologiya" }
+      ];
+
+      const MODES = {
+        "uz-en": {
+          label: "UZ → EN",
+          desc: "Tepadan o'zbekcha so'z tushadi — inglizcha tarjimasini yozing.",
+          placeholder: "Inglizcha tarjimasini yozing...",
+          speedMult: 1.0,
+          spawnMult: 1.0
+        },
+        "en-uz": {
+          label: "EN → UZ",
+          desc: "Tepadan inglizcha so'z tushadi — o'zbekcha tarjimasini yozing.",
+          placeholder: "O'zbekcha tarjimasini yozing...",
+          speedMult: 1.0,
+          spawnMult: 1.0
+        },
+        "uz-uz": {
+          label: "⚡ UZ → UZ",
+          desc: "O'zbekcha yozish tezligini oshirish rejimi — tushgan so'zni tezroq qayta yozing!",
+          placeholder: "O'zbekcha so'zni tezroq yozing...",
+          speedMult: 1.42,
+          spawnMult: 0.76
+        }
+      };
+
+      const DIFF_CONFIG = {
+        easy: { rank: "Elementary", spawnBase: 3.1, spawnMin: 1.4, speedBase: 34, maxWords: 4, lives: 10 },
+        medium: { rank: "Intermediate", spawnBase: 2.5, spawnMin: 1.1, speedBase: 46, maxWords: 5, lives: 8 },
+        hard: { rank: "Advanced", spawnBase: 2.0, spawnMin: 0.85, speedBase: 58, maxWords: 6, lives: 6 }
+      };
+
+      // DOM
+      const canvas = document.getElementById("gameCanvas");
+      const ctx = canvas.getContext("2d");
+      const stage = document.getElementById("stage");
+      const playerNameInput = document.getElementById("playerNameInput");
+      const sideLevelText = document.getElementById("sideLevelText");
+      const sideRankText = document.getElementById("sideRankText");
+      const sideModeText = document.getElementById("sideModeText");
+      const sideTopicText = document.getElementById("sideTopicText");
+      const sideScoreEl = document.getElementById("sideScoreEl");
+      const sideProgressEl = document.getElementById("sideProgressEl");
+      const sideBestEl = document.getElementById("sideBestEl");
+      const heartsGrid = document.getElementById("heartsGrid");
+
+      const mScoreEl = document.getElementById("mScoreEl");
+      const mLevelEl = document.getElementById("mLevelEl");
+      const mProgressEl = document.getElementById("mProgressEl");
+      const mLivesEl = document.getElementById("mLivesEl");
+
+      const answerInput = document.getElementById("answerInput");
+      const skipBtn = document.getElementById("skipBtn");
+      const pauseBtn = document.getElementById("pauseBtn");
+      const pauseIcon = document.getElementById("pauseIcon");
+      const soundBtn = document.getElementById("soundBtn");
+      const menuSideBtn = document.getElementById("menuSideBtn");
+
+      const startOverlay = document.getElementById("startOverlay");
+      const pauseOverlay = document.getElementById("pauseOverlay");
+      const gameOverOverlay = document.getElementById("gameOverOverlay");
+      const startBtn = document.getElementById("startBtn");
+      const resumeBtn = document.getElementById("resumeBtn");
+      const restartFromPauseBtn = document.getElementById("restartFromPauseBtn");
+      const menuFromPauseBtn = document.getElementById("menuFromPauseBtn");
+      const retryBtn = document.getElementById("retryBtn");
+      const menuBtn = document.getElementById("menuBtn");
+      const modeDescText = document.getElementById("modeDescText");
+      const poolCountTip = document.getElementById("poolCountTip");
+      const topicGrid = document.getElementById("topicGrid");
+      const goScore = document.getElementById("goScore");
+      const goHits = document.getElementById("goHits");
+      const goBest = document.getElementById("goBest");
+      const goTitle = document.getElementById("goTitle");
+      const goBadge = document.getElementById("goBadge");
+      const toastEl = document.getElementById("toastEl");
+      const compTimerEl = document.getElementById("compTimerEl");
+      const compTimerText = document.getElementById("compTimerText");
+      const liveBoardEl = document.getElementById("liveBoardEl");
+      const liveBoardList = document.getElementById("liveBoardList");
+      const openMpBtn = document.getElementById("openMpBtn");
+      const mpSideBtn = document.getElementById("mpSideBtn");
+      const mpOverlay = document.getElementById("mpOverlay");
+      const qrBox = document.getElementById("qrBox");
+      const roomCodeEl = document.getElementById("roomCodeEl");
+      const newRoomBtn = document.getElementById("newRoomBtn");
+      const roomLinkInput = document.getElementById("roomLinkInput");
+      const copyLinkBtn = document.getElementById("copyLinkBtn");
+      const lobbyPlayersEl = document.getElementById("lobbyPlayersEl");
+      const useDemoBotsCheck = document.getElementById("useDemoBotsCheck");
+      const startCompBtn = document.getElementById("startCompBtn");
+      const closeMpBtn = document.getElementById("closeMpBtn");
+      const rankingOverlay = document.getElementById("rankingOverlay");
+      const rankBadge = document.getElementById("rankBadge");
+      const rankTitle = document.getElementById("rankTitle");
+      const finalRankList = document.getElementById("finalRankList");
+      const compAgainBtn = document.getElementById("compAgainBtn");
+      const compNextPlayerBtn = document.getElementById("compNextPlayerBtn");
+      const rankMenuBtn = document.getElementById("rankMenuBtn");
+      const tabDuelBtn = document.getElementById("tabDuelBtn");
+      const tabGroupBtn = document.getElementById("tabGroupBtn");
+      const duelOptionsBox = document.getElementById("duelOptionsBox");
+      const mpHeaderBadge = document.getElementById("mpHeaderBadge");
+      const mpHeaderTitle = document.getElementById("mpHeaderTitle");
+      const botCheckLabel = document.getElementById("botCheckLabel");
+      const duelHudEl = document.getElementById("duelHudEl");
+      const duelMeName = document.getElementById("duelMeName");
+      const duelMeHits = document.getElementById("duelMeHits");
+      const duelOppName = document.getElementById("duelOppName");
+      const duelOppHits = document.getElementById("duelOppHits");
+      const durBtns = Array.from(document.querySelectorAll(".dur-btn"));
+
+      const modeBtns = Array.from(document.querySelectorAll("[data-mode]"));
+      const diffBtns = Array.from(document.querySelectorAll("[data-diff]"));
+
+      // Audio
+      let audioCtx = null;
+      let muted = false;
+
+      function ensureAudio() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+      }
+
+      function playTone(type, f1, f2, dur, vol = 0.1) {
+        if (muted || !audioCtx) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(f1, now);
+        if (f2 !== f1) osc.frequency.exponentialRampToValueAtTime(Math.max(20, f2), now + dur);
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.01);
+      }
+
+      const sfxShoot = () => { playTone("sawtooth", 700, 240, 0.1, 0.08); playTone("triangle", 980, 420, 0.07, 0.05); };
+      const sfxPop = (c = 1) => {
+        const p = Math.min(200, (c - 1) * 24);
+        playTone("sine", 420 + p, 780 + p, 0.13, 0.09);
+      };
+      const sfxDamage = () => playTone("sawtooth", 175, 70, 0.25, 0.12);
+      const sfxLevelUp = () => {
+        playTone("triangle", 523, 523, 0.09, 0.09);
+        setTimeout(() => playTone("triangle", 659, 659, 0.09, 0.09), 90);
+        setTimeout(() => playTone("triangle", 784, 1046, 0.22, 0.1), 180);
+      };
+      const sfxGameOver = () => {
+        playTone("sawtooth", 280, 180, 0.2, 0.1);
+        setTimeout(() => playTone("sawtooth", 200, 100, 0.35, 0.1), 180);
+      };
+
+      // State
+      let width = 800;
+      let height = 500;
+      let defenseY = 415;
+      let shooterX = 400;
+      let shooterY = 458;
+      let gunAngle = -Math.PI / 4;
+      let targetAngle = -Math.PI / 4;
+      let recoil = 0;
+
+      let state = "menu"; // menu | playing | paused | gameover
+      let mode = "uz-en";
+      let difficulty = "easy";
+      let topic = "all";
+      let score = 0;
+      let bestScore = 0;
+      let level = 1;
+      let hits = 0;
+      let levelHits = 0;
+      let combo = 0;
+      let maxLives = 10;
+      let lives = 10;
+      let spawnTimer = 0.5;
+      let shakeTime = 0;
+      let shakeIntensity = 0;
+      let lineFlash = 0;
+      let nextWordId = 1;
+      // Competition / Multiplayer state
+      const COMP_DURATION = 300; // 5 daqiqa (soniya)
+      let isCompetition = false;
+      let mpType = "duel"; // "duel" | "group"
+      let duelDuration = 180;
+      let duelBotTimer = 0;
+      let duelOppId = "duel_bot";
+      let duelOppNameText = "Raqib";
+      let duelOppHitsCount = 0;
+      let duelOppScoreVal = 0;
+      let isRoomHost = true;
+      let sharedSeq = 1;
+      let timeLeft = COMP_DURATION;
+      let roomCode = "SOZ-" + Math.floor(1000 + Math.random() * 9000);
+      let roomPlayers = {};
+      let playerId = "p_" + Math.random().toString(36).slice(2, 9);
+      let bc = null;
+      let botTick = 0;
+
+      const DEMO_BOTS = [
+        { id: "bot_1", name: "Aziza", speed: 0.42 },
+        { id: "bot_2", name: "Sardor", speed: 0.36 },
+        { id: "bot_3", name: "Malika", speed: 0.31 }
+      ];
+
+      let rafId = null;
+      let lastTime = 0;
+      let toastTimer = null;
+      let recentPrompts = [];
+
+      let stars = [];
+      let fallingWords = [];
+      let missedWords = [];
+      let projectiles = [];
+      let particles = [];
+      let floatTexts = [];
+
+      try {
+        const savedBest = localStorage.getItem("soz_yomgiri_best");
+        if (savedBest) bestScore = parseInt(savedBest, 10) || 0;
+        const savedName = localStorage.getItem("soz_yomgiri_name");
+        if (savedName) playerNameInput.value = savedName;
+      } catch (e) {}
+
+      playerNameInput.addEventListener("input", () => {
+        try {
+          localStorage.setItem("soz_yomgiri_name", playerNameInput.value.trim() || "O'yinchi");
+        } catch (e) {}
+      });
+
+      function normalize(str) {
+        return str
+          .trim()
+          .toLowerCase()
+          .replace(/[‘’ʻʼ`]/g, "'")
+          .replace(/\s+/g, " ");
+      }
+
+      function stripParens(str) {
+        return str.replace(/\s*\([^)]*\)/g, "").trim();
+      }
+
+      function getTopicLabel(id) {
+        const found = TOPICS.find(t => t.id === id);
+        return found ? found.label : "Barchasi";
+      }
+
+      function getWordPool() {
+        let base = topic === "all" ? WORDS : WORDS.filter(w => w.topic === topic);
+        // Filter softly by difficulty if enough words exist in this topic
+        let diffFiltered = base;
+        if (difficulty === "easy") {
+          const easyOnly = base.filter(w => w.diff === "easy" || w.diff === "medium");
+          if (easyOnly.length >= 6) diffFiltered = easyOnly;
+        } else if (difficulty === "hard") {
+          const hardOnly = base.filter(w => w.diff === "medium" || w.diff === "hard");
+          if (hardOnly.length >= 6) diffFiltered = hardOnly;
+        }
+        return diffFiltered.length > 0 ? diffFiltered : WORDS;
+      }
+
+      function updateMenuPreview() {
+        const m = MODES[mode];
+        modeDescText.textContent = m.desc;
+        answerInput.placeholder = m.placeholder;
+        const count = getWordPool().length;
+        poolCountTip.textContent = `Tanlangan to'plamda ${count} ta so'z mavjud • Skip (1❤️) javobni ko'rsatadi`;
+        sideModeText.textContent = m.label;
+        sideTopicText.textContent = getTopicLabel(topic);
+      }
+
+      function renderTopics() {
+        topicGrid.innerHTML = "";
+        TOPICS.forEach(t => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "topic-btn" + (t.id === topic ? " active" : "");
+          const count = t.id === "all" ? WORDS.length : WORDS.filter(w => w.topic === t.id).length;
+          btn.textContent = `${t.label} (${count})`;
+          btn.addEventListener("click", () => {
+            topic = t.id;
+            renderTopics();
+            updateMenuPreview();
+          });
+          topicGrid.appendChild(btn);
+        });
+      }
+
+      function saveBest(val) {
+        if (val > bestScore) {
+          bestScore = val;
+          try { localStorage.setItem("soz_yomgiri_best", String(bestScore)); } catch (e) {}
+          return true;
+        }
+        return false;
+      }
+
+      function initStars() {
+        stars = [];
+        const count = Math.max(24, Math.floor((width * height) / 19000));
+        for (let i = 0; i < count; i++) {
+          stars.push({
+            x: Math.random() * width,
+            y: Math.random() * Math.max(100, defenseY - 10),
+            r: Math.random() * 1.5 + 0.5,
+            alpha: Math.random() * 0.55 + 0.25,
+            twinkle: Math.random() * Math.PI * 2,
+            speed: Math.random() * 0.8 + 0.4
+          });
+        }
+      }
+
+      function resize() {
+        const rect = stage.getBoundingClientRect();
+        width = Math.max(280, rect.width);
+        height = Math.max(240, rect.height);
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        defenseY = height - 86;
+        shooterX = width / 2;
+        shooterY = height - 38;
+        initStars();
+
+        for (const w of fallingWords) {
+          w.x = Math.min(width - w.w / 2 - 14, Math.max(w.w / 2 + 14, w.x));
+        }
+        render();
+      }
+
+      window.addEventListener("resize", resize);
+
+      function renderHearts() {
+        heartsGrid.innerHTML = "";
+        for (let i = 0; i < maxLives; i++) {
+          const lost = i >= lives;
+          const cell = document.createElement("div");
+          cell.className = "heart-cell" + (lost ? " lost" : "");
+          cell.innerHTML = `<svg viewBox="0 0 24 24" width="18" height="18" fill="${lost ? "#475569" : "#ef4444"}"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`;
+          heartsGrid.appendChild(cell);
+        }
+      }
+
+      function updateHUD() {
+        const cfg = DIFF_CONFIG[difficulty];
+        sideLevelText.textContent = `Daraja ${level}/100`;
+        sideRankText.textContent = cfg.rank;
+        sideModeText.textContent = MODES[mode].label;
+        sideTopicText.textContent = getTopicLabel(topic);
+        sideScoreEl.textContent = score;
+        sideProgressEl.textContent = `${levelHits}/10`;
+        sideBestEl.textContent = bestScore;
+
+        mScoreEl.textContent = score;
+        mLevelEl.textContent = level;
+        mProgressEl.textContent = `${levelHits}/10`;
+        mLivesEl.textContent = lives;
+        renderHearts();
+      }
+
+      function showToast(text, ms = 1800) {
+        toastEl.textContent = text;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), ms);
+      }
+
+      function buildWordChallenge(item) {
+        if (mode === "uz-en") {
+          return {
+            prompt: item.uz,
+            answers: item.en.map(a => normalize(a)),
+            reveal: item.en[0]
+          };
+        }
+        if (mode === "en-uz") {
+          const cleanUz = normalize(stripParens(item.uz));
+          const fullUz = normalize(item.uz);
+          return {
+            prompt: item.en[0],
+            answers: cleanUz === fullUz ? [cleanUz] : [cleanUz, fullUz],
+            reveal: stripParens(item.uz)
+          };
+        }
+        // uz-uz (O'zbekcha yozish tezligi rejimi)
+        const cleanUz = normalize(stripParens(item.uz));
+        return {
+          prompt: stripParens(item.uz),
+          answers: [cleanUz],
+          reveal: stripParens(item.uz)
+        };
+      }
+
+      function spawnWord() {
+        const cfg = DIFF_CONFIG[difficulty];
+        const mCfg = MODES[mode];
+        const activeCount = fallingWords.filter(w => !w.targeted).length;
+        const maxActive = cfg.maxWords + Math.floor((level - 1) / 3) + (mode === "uz-uz" ? 1 : 0);
+        if (activeCount >= maxActive) return;
+
+        const pool = getWordPool();
+        const avail = pool.filter(it => {
+          const ch = buildWordChallenge(it);
+          return !recentPrompts.includes(ch.prompt) && !fallingWords.some(fw => fw.prompt === ch.prompt);
+        });
+        const list = avail.length ? avail : pool;
+        const item = list[Math.floor(Math.random() * list.length)];
+        const ch = buildWordChallenge(item);
+
+        recentPrompts.push(ch.prompt);
+        if (recentPrompts.length > 10) recentPrompts.shift();
+
+        ctx.font = "700 18px Inter, system-ui, sans-serif";
+        const pillW = Math.max(88, ctx.measureText(ch.prompt).width + 34);
+        const pillH = 40;
+        const pad = pillW / 2 + 18;
+        let x = pad + Math.random() * Math.max(10, width - pad * 2);
+
+        for (let a = 0; a < 8; a++) {
+          const cand = pad + Math.random() * Math.max(10, width - pad * 2);
+          const overlap = fallingWords.some(w => w.y < 100 && Math.abs(w.x - cand) < (w.w + pillW) * 0.58);
+          if (!overlap) { x = cand; break; }
+        }
+
+        const speedScale = (1 + (level - 1) * 0.09 + (Math.random() * 0.14 - 0.05)) * mCfg.speedMult;
+        const newId = isCompetition && mpType === "duel" ? `s_${sharedSeq++}` : nextWordId++;
+        const wordObj = {
+          id: newId,
+          prompt: ch.prompt,
+          answers: ch.answers,
+          reveal: ch.reveal,
+          x,
+          y: -26,
+          w: pillW,
+          h: pillH,
+          speed: cfg.speedBase * speedScale,
+          targeted: false
+        };
+        fallingWords.push(wordObj);
+        if (isCompetition && mpType === "duel" && isRoomHost && bc) {
+          try {
+            bc.postMessage({
+              type: "spawn",
+              id: playerId,
+              word: { id: newId, prompt: ch.prompt, answers: ch.answers, reveal: ch.reveal, xRatio: x / Math.max(1, width), speed: wordObj.speed }
+            });
+          } catch (e) {}
+        }
+      }
+
+      function getFocusWord() {
+        const typed = normalize(answerInput.value);
+        if (typed.length > 0) {
+          const pref = fallingWords
+            .filter(w => !w.targeted && w.answers.some(a => a.startsWith(typed)))
+            .sort((a, b) => b.y - a.y);
+          if (pref.length > 0) return pref[0];
+        }
+        return fallingWords.filter(w => !w.targeted).sort((a, b) => b.y - a.y)[0] || null;
+      }
+
+      function spawnParticles(x, y, color, count = 18) {
+        for (let i = 0; i < count; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const sp = 55 + Math.random() * 190;
+          particles.push({
+            x, y,
+            vx: Math.cos(a) * sp,
+            vy: Math.sin(a) * sp,
+            life: 0.45 + Math.random() * 0.35,
+            maxLife: 0.8,
+            size: 2.2 + Math.random() * 3.2,
+            color
+          });
+        }
+      }
+
+      function spawnFloatText(x, y, text, color = "#34d399") {
+        floatTexts.push({ x, y, text, color, life: 1.0, vy: -46 });
+      }
+
+      function fireAtWord(word) {
+        word.targeted = true;
+        targetAngle = Math.atan2(word.y - shooterY, word.x - shooterX);
+        gunAngle = targetAngle;
+        recoil = 9;
+
+        const mx = shooterX + Math.cos(gunAngle) * 34;
+        const my = shooterY + Math.sin(gunAngle) * 34;
+        projectiles.push({
+          x: mx,
+          y: my,
+          targetId: word.id,
+          speed: 1080,
+          trail: []
+        });
+        sfxShoot();
+      }
+
+      function tryMatch(auto = false) {
+        if (state !== "playing") return false;
+        const typed = normalize(answerInput.value);
+        if (!typed) return false;
+
+        const matches = fallingWords
+          .filter(w => !w.targeted && w.answers.some(a => a === typed))
+          .sort((a, b) => b.y - a.y);
+
+        if (matches.length > 0) {
+          fireAtWord(matches[0]);
+          answerInput.value = "";
+          answerInput.classList.remove("shake");
+          answerInput.classList.add("matched");
+          setTimeout(() => answerInput.classList.remove("matched"), 180);
+          return true;
+        }
+
+        if (!auto) {
+          answerInput.classList.remove("shake");
+          void answerInput.offsetWidth;
+          answerInput.classList.add("shake");
+          combo = 0;
+        }
+        return false;
+      }
+
+      function destroyWord(word) {
+        hits += 1;
+        levelHits += 1;
+        combo += 1;
+        const bonus = combo >= 3 ? Math.min(40, combo * 5) : 0;
+        const modeBonus = mode === "uz-uz" ? 2 : 0;
+        const gained = 10 * level + bonus + modeBonus;
+        score += gained;
+
+        if (levelHits >= 10) {
+          levelHits = 0;
+          level = Math.min(100, level + 1);
+          sfxLevelUp();
+          spawnFloatText(width / 2, defenseY - 60, `DARAJA ${level}!`, "#fbbf24");
+        } else {
+          sfxPop(combo);
+        }
+
+        spawnParticles(word.x, word.y, "#f97316", 12);
+        spawnParticles(word.x, word.y, "#22d3ee", 14);
+        spawnFloatText(word.x, word.y - 10, combo >= 3 ? `+${gained} (${combo}x)` : `+${gained}`, combo >= 3 ? "#fbbf24" : "#34d399");
+
+        shakeTime = 0.07;
+        shakeIntensity = 2.6;
+        saveBest(score);
+        updateHUD();
+        if (isCompetition) {
+          if (mpType === "duel") {
+            updateDuelHUD();
+            if (bc) {
+              try {
+                bc.postMessage({ type: "kill", id: playerId, wordId: word.id, name: getPlayerName(), hits, score });
+              } catch (e) {}
+            }
+          }
+          broadcastScore();
+        }
+      }
+
+      function missWord(word, isSkipped = false) {
+        lives -= 1;
+        combo = 0;
+        lineFlash = 1.0;
+        shakeTime = 0.2;
+        shakeIntensity = 6;
+        answerInput.value = "";
+        sfxDamage();
+
+        const revealY = Math.min(height - 32, defenseY + 34);
+        const safeX = Math.min(width - 90, Math.max(76, word.x));
+        const finalX = Math.abs(safeX - shooterX) < 88
+          ? (safeX < shooterX ? Math.max(70, shooterX - 115) : Math.min(width - 70, shooterX + 115))
+          : safeX;
+
+        missedWords.push({
+          text: word.reveal,
+          x: finalX,
+          y: revealY,
+          life: 3.4,
+          maxLife: 3.4
+        });
+
+        spawnParticles(word.x, Math.min(word.y, defenseY), "#f43f5e", 18);
+        if (isSkipped) {
+          showToast(mode === "uz-uz" ? `⏭ ${word.reveal}` : `⏭ ${word.prompt} = ${word.reveal}`, 2000);
+        }
+        updateHUD();
+
+        if (lives <= 0) endGame();
+      }
+
+      function skipClosest() {
+        if (state !== "playing") return;
+        const focus = getFocusWord();
+        if (!focus) return;
+        const idx = fallingWords.findIndex(w => w.id === focus.id);
+        if (idx !== -1) {
+          const w = fallingWords.splice(idx, 1)[0];
+          missWord(w, true);
+        }
+        answerInput.value = "";
+        answerInput.focus();
+      }
+
+      function setInputsEnabled(enabled) {
+        answerInput.disabled = !enabled;
+        skipBtn.disabled = !enabled;
+      }
+
+      function updatePauseIcon(paused) {
+        pauseIcon.innerHTML = paused
+          ? `<polygon points="7 5 19 12 7 19 7 5"></polygon>`
+          : `<rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect>`;
+      }
+
+      function getPlayerName() {
+        return (playerNameInput.value || "").trim() || "O'yinchi";
+      }
+
+      function formatTime(sec) {
+        const s = Math.max(0, Math.ceil(sec));
+        const mm = String(Math.floor(s / 60)).padStart(2, "0");
+        const ss = String(s % 60).padStart(2, "0");
+        return `${mm}:${ss}`;
+      }
+
+      function buildRoomLink() {
+        const base = window.location.href.startsWith("http")
+          ? window.location.href.split("#")[0]
+          : "https://soz-yomgiri.uz/index.html";
+        const t = mpType === "duel" ? duelDuration : COMP_DURATION;
+        return `${base}#room=${encodeURIComponent(roomCode)}&type=${mpType}&mode=${mode}&diff=${difficulty}&topic=${topic}&t=${t}`;
+      }
+
+      function renderQR() {
+        const link = buildRoomLink();
+        roomCodeEl.textContent = roomCode;
+        roomLinkInput.value = link;
+        qrBox.innerHTML = "";
+        try {
+          if (typeof QRCode !== "undefined") {
+            new QRCode(qrBox, {
+              text: link,
+              width: 124,
+              height: 124,
+              colorDark: "#0b1021",
+              colorLight: "#ffffff",
+              correctLevel: QRCode.CorrectLevel.M
+            });
+          } else {
+            qrBox.innerHTML = `<span class="qr-fallback">${roomCode}<br/>QR yuklanmadi</span>`;
+          }
+        } catch (e) {
+          qrBox.innerHTML = `<span class="qr-fallback">${roomCode}</span>`;
+        }
+      }
+
+      function connectBroadcast() {
+        try {
+          if (bc) bc.close();
+          if (typeof BroadcastChannel !== "undefined") {
+            bc = new BroadcastChannel("soz_yomgiri_room_" + roomCode);
+            bc.onmessage = (ev) => {
+              const d = ev.data;
+              if (!d || d.id === playerId) return;
+              if (d.type === "score" || d.type === "join") {
+                roomPlayers[d.id] = { id: d.id, name: d.name, score: d.score || 0, hits: d.hits || 0, isBot: false };
+                if (mpType === "duel" && !d.isBot) {
+                  duelOppId = d.id;
+                  duelOppNameText = d.name;
+                  duelOppHitsCount = d.hits || 0;
+                  duelOppScoreVal = d.score || 0;
+                  updateDuelHUD();
+                }
+                renderLobbyPlayers();
+                renderLiveBoard();
+              } else if (d.type === "duel_start" && mpType === "duel") {
+                isRoomHost = false;
+                duelDuration = d.dur || 180;
+                timeLeft = duelDuration;
+                if (state !== "playing") {
+                  isCompetition = true;
+                  mpOverlay.classList.add("hidden");
+                  rankingOverlay.classList.add("hidden");
+                  startGame(true, true);
+                }
+              } else if (d.type === "spawn" && isCompetition && mpType === "duel") {
+                spawnSharedWord(d.word);
+              } else if (d.type === "kill" && isCompetition && mpType === "duel") {
+                handleRemoteWordKill(d.wordId, d.name, d.hits, d.score);
+              }
+            };
+            bc.postMessage({ type: "join", id: playerId, name: getPlayerName(), score: 0, hits: 0 });
+          }
+        } catch (e) {}
+      }
+
+      function broadcastScore() {
+        if (!isCompetition) return;
+        roomPlayers[playerId] = { id: playerId, name: getPlayerName(), score, hits, isBot: false };
+        try {
+          if (bc) bc.postMessage({ type: "score", id: playerId, name: getPlayerName(), score, hits });
+        } catch (e) {}
+        saveRoomScores();
+        renderLiveBoard();
+      }
+
+      function saveRoomScores() {
+        try {
+          const list = Object.values(roomPlayers).filter(p => !p.isBot);
+          localStorage.setItem("soz_yomgiri_room_" + roomCode, JSON.stringify(list));
+        } catch (e) {}
+      }
+
+      function loadRoomScores() {
+        try {
+          const raw = localStorage.getItem("soz_yomgiri_room_" + roomCode);
+          if (raw) {
+            const arr = JSON.parse(raw);
+            if (Array.isArray(arr)) {
+              for (const p of arr) {
+                if (p && p.id) roomPlayers[p.id] = p;
+              }
+            }
+          }
+        } catch (e) {}
+      }
+
+      function getSortedPlayers() {
+        return Object.values(roomPlayers).sort((a, b) => b.score - a.score || b.hits - a.hits);
+      }
+
+      function renderLobbyPlayers() {
+        const list = getSortedPlayers();
+        lobbyPlayersEl.innerHTML = "";
+        if (list.length === 0) {
+          lobbyPlayersEl.innerHTML = `<span class="p-chip">${getPlayerName()}</span>`;
+          return;
+        }
+        list.forEach(p => {
+          const chip = document.createElement("span");
+          chip.className = "p-chip";
+          chip.textContent = p.isBot ? `🤖 ${p.name}` : `👤 ${p.name}`;
+          lobbyPlayersEl.appendChild(chip);
+        });
+      }
+
+      function setMpTab(type) {
+        mpType = type;
+        tabDuelBtn.classList.toggle("active", type === "duel");
+        tabGroupBtn.classList.toggle("active", type === "group");
+        duelOptionsBox.style.display = type === "duel" ? "block" : "none";
+        if (type === "duel") {
+          mpHeaderBadge.textContent = "⚔️ Duel (1v1)";
+          mpHeaderTitle.textContent = "Umumiy maydonda jang";
+          botCheckLabel.textContent = "Raqib bot bilan sinash (1v1)";
+          startCompBtn.textContent = `⚔️ Duelni boshlash (${Math.round(duelDuration / 60)} min)`;
+        } else {
+          mpHeaderBadge.textContent = "👥 Guruh Musobaqasi (5 daqiqa)";
+          mpHeaderTitle.textContent = "Xonaga qo'shilish";
+          botCheckLabel.textContent = "Demo raqiblar bilan jonli reytingni sinash";
+          startCompBtn.textContent = "⏱ 5 daqiqalik musobaqani boshlash";
+        }
+        renderQR();
+        syncLobbyBots();
+        renderLobbyPlayers();
+      }
+
+      function syncLobbyBots() {
+        for (const k of Object.keys(roomPlayers)) {
+          if (roomPlayers[k].isBot) delete roomPlayers[k];
+        }
+        if (!useDemoBotsCheck.checked) return;
+        if (mpType === "duel") {
+          roomPlayers["duel_bot"] = { id: "duel_bot", name: "Raqib Bot", score: 0, hits: 0, isBot: true };
+          duelOppId = "duel_bot";
+          duelOppNameText = "Raqib Bot";
+        } else {
+          DEMO_BOTS.forEach(b => {
+            roomPlayers[b.id] = { id: b.id, name: b.name, score: 0, hits: 0, isBot: true };
+          });
+        }
+      }
+
+      function updateDuelHUD() {
+        if (!isCompetition || mpType !== "duel") {
+          duelHudEl.classList.remove("show");
+          return;
+        }
+        duelHudEl.classList.add("show");
+        duelMeName.textContent = getPlayerName();
+        duelMeHits.textContent = hits;
+        duelOppName.textContent = duelOppNameText;
+        duelOppHits.textContent = duelOppHitsCount;
+      }
+
+      function spawnSharedWord(data) {
+        if (fallingWords.some(w => w.id === data.id)) return;
+        ctx.font = "700 18px Inter, system-ui, sans-serif";
+        const pillW = Math.max(88, ctx.measureText(data.prompt).width + 34);
+        const x = Math.min(width - pillW / 2 - 14, Math.max(pillW / 2 + 14, data.xRatio * width));
+        fallingWords.push({
+          id: data.id,
+          prompt: data.prompt,
+          answers: data.answers,
+          reveal: data.reveal,
+          x,
+          y: -26,
+          w: pillW,
+          h: 40,
+          speed: data.speed,
+          targeted: false,
+          owner: null
+        });
+      }
+
+      function handleRemoteWordKill(wordId, oppName, oppHits, oppScore) {
+        const idx = fallingWords.findIndex(w => w.id === wordId);
+        if (idx !== -1) {
+          const w = fallingWords.splice(idx, 1)[0];
+          // Remove any projectile we had in flight to that word
+          projectiles = projectiles.filter(p => p.targetId !== wordId);
+          spawnParticles(w.x, w.y, "#f97316", 16);
+          spawnFloatText(w.x, w.y - 8, `${oppName} oldi!`, "#fb923c");
+        }
+        if (typeof oppHits === "number") duelOppHitsCount = oppHits;
+        if (typeof oppScore === "number") duelOppScoreVal = oppScore;
+        roomPlayers[duelOppId] = { id: duelOppId, name: oppName, score: duelOppScoreVal, hits: duelOppHitsCount, isBot: oppName === "Raqib Bot" };
+        updateDuelHUD();
+      }
+
+      function renderLiveBoard() {
+        if (!isCompetition || mpType === "duel") {
+          liveBoardEl.classList.remove("show");
+          return;
+        }
+        liveBoardEl.classList.add("show");
+        const top = getSortedPlayers().slice(0, 4);
+        liveBoardList.innerHTML = "";
+        top.forEach((p, idx) => {
+          const row = document.createElement("div");
+          row.className = "live-row" + (p.id === playerId ? " me" : "");
+          row.innerHTML = `<span class="nm">${idx + 1}. ${p.name}</span><span class="sc">${p.score}</span>`;
+          liveBoardList.appendChild(row);
+        });
+      }
+
+      function updateTimerUI() {
+        if (!isCompetition) {
+          compTimerEl.classList.remove("show");
+          return;
+        }
+        compTimerEl.classList.add("show");
+        compTimerText.textContent = formatTime(timeLeft);
+        compTimerEl.classList.toggle("warn", timeLeft <= 60 && timeLeft > 15);
+        compTimerEl.classList.toggle("danger", timeLeft <= 15);
+      }
+
+      function openMpLobby() {
+        ensureAudio();
+        if (state === "playing") togglePause();
+        roomPlayers[playerId] = { id: playerId, name: getPlayerName(), score: 0, hits: 0, isBot: false };
+        loadRoomScores();
+        connectBroadcast();
+        setMpTab(mpType);
+        startOverlay.classList.add("hidden");
+        pauseOverlay.classList.add("hidden");
+        rankingOverlay.classList.add("hidden");
+        gameOverOverlay.classList.add("hidden");
+        mpOverlay.classList.remove("hidden");
+      }
+
+      function startCompetition() {
+        isCompetition = true;
+        timeLeft = mpType === "duel" ? duelDuration : COMP_DURATION;
+        botTick = 0;
+        duelBotTimer = 0;
+        duelOppHitsCount = 0;
+        duelOppScoreVal = 0;
+        sharedSeq = 1;
+        syncLobbyBots();
+        roomPlayers[playerId] = { id: playerId, name: getPlayerName(), score: 0, hits: 0, isBot: false };
+        if (mpType === "duel" && bc) {
+          try { bc.postMessage({ type: "duel_start", id: playerId, dur: duelDuration }); } catch (e) {}
+        }
+        mpOverlay.classList.add("hidden");
+        rankingOverlay.classList.add("hidden");
+        startGame(true, false);
+      }
+
+      function showFinalRanking(reason = "time") {
+        state = "gameover";
+        setInputsEnabled(false);
+        broadcastScore();
+        sfxLevelUp();
+
+        if (mpType === "duel") {
+          const meWon = hits > duelOppHitsCount || (hits === duelOppHitsCount && score > duelOppScoreVal);
+          const oppWon = duelOppHitsCount > hits || (hits === duelOppHitsCount && duelOppScoreVal > score);
+          rankBadge.textContent = reason === "time" ? "⚔️ Duel tugadi!" : "⚡ Jonlar tugadi";
+          rankTitle.textContent = meWon ? "🏆 Siz g'olib bo'ldingiz!" : oppWon ? `${duelOppNameText} g'olib bo'ldi!` : "🤝 Durrang!";
+          finalRankList.innerHTML = `
+            <div class="duel-result-grid">
+              <div class="duel-card ${meWon ? "winner" : ""}">
+                <div class="dc-name">${getPlayerName()}</div>
+                <div class="dc-hits">${hits}</div>
+                <div class="dc-sub">${score} ball</div>
+              </div>
+              <div class="duel-vs">VS</div>
+              <div class="duel-card ${oppWon ? "winner" : ""}">
+                <div class="dc-name">${duelOppNameText}</div>
+                <div class="dc-hits">${duelOppHitsCount}</div>
+                <div class="dc-sub">${duelOppScoreVal} ball</div>
+              </div>
+            </div>
+          `;
+          compAgainBtn.textContent = "⚔️ Yana duel";
+          rankingOverlay.classList.remove("hidden");
+          return;
+        }
+
+        const sorted = getSortedPlayers();
+        const myRank = sorted.findIndex(p => p.id === playerId) + 1;
+        rankBadge.textContent = reason === "time" ? "⏱ 5 daqiqa tugadi!" : "⚡ Jonlar tugadi";
+        rankTitle.textContent = myRank > 0 ? `Siz ${myRank}-o'rinni oldingiz!` : "Yakuniy Reyting";
+        compAgainBtn.textContent = "Yana musobaqa (5 min)";
+
+        finalRankList.innerHTML = "";
+        sorted.forEach((p, idx) => {
+          const item = document.createElement("div");
+          const topCls = idx === 0 ? " top1" : idx === 1 ? " top2" : idx === 2 ? " top3" : "";
+          const meCls = p.id === playerId ? " is-me" : "";
+          item.className = "rank-item" + topCls + meCls;
+          const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `${idx + 1}`;
+          item.innerHTML = `
+            <div class="rank-left">
+              <span class="rank-pos">${medal}</span>
+              <span class="rank-name">${p.isBot ? "🤖 " : ""}${p.name}</span>
+            </div>
+            <span class="rank-score">${p.score} ball</span>
+          `;
+          finalRankList.appendChild(item);
+        });
+
+        rankingOverlay.classList.remove("hidden");
+      }
+
+      function copyRoomLink() {
+        const val = roomLinkInput.value;
+        const done = () => {
+          copyLinkBtn.textContent = "✓";
+          setTimeout(() => (copyLinkBtn.textContent = "Nusxa"), 1400);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(val).then(done).catch(() => {
+            roomLinkInput.select();
+            try { document.execCommand("copy"); } catch (e) {}
+            done();
+          });
+        } else {
+          roomLinkInput.select();
+          try { document.execCommand("copy"); } catch (e) {}
+          done();
+        }
+      }
+
+      function parseHashRoom() {
+        const h = window.location.hash;
+        if (!h || !h.includes("room=")) return;
+        const params = new URLSearchParams(h.slice(1));
+        const r = params.get("room");
+        if (r) roomCode = r;
+        const m = params.get("mode");
+        if (m && MODES[m]) {
+          mode = m;
+          modeBtns.forEach(b => b.classList.toggle("active", b.dataset.mode === mode));
+        }
+        const d = params.get("diff");
+        if (d && DIFF_CONFIG[d]) {
+          difficulty = d;
+          diffBtns.forEach(b => b.classList.toggle("active", b.dataset.diff === difficulty));
+        }
+        const t = params.get("topic");
+        if (t && TOPICS.some(x => x.id === t)) topic = t;
+        const tp = params.get("type");
+        if (tp === "duel" || tp === "group") mpType = tp;
+        const dur = parseInt(params.get("t") || "0", 10);
+        if (mpType === "duel" && [120, 180, 300].includes(dur)) duelDuration = dur;
+      }
+
+      function startGame(keepComp = false, isGuestJoin = false) {
+        ensureAudio();
+        if (!keepComp) {
+          isCompetition = false;
+          isRoomHost = true;
+        } else if (!isGuestJoin) {
+          isRoomHost = true;
+        }
+        const cfg = DIFF_CONFIG[difficulty];
+        score = 0;
+        level = 1;
+        hits = 0;
+        levelHits = 0;
+        combo = 0;
+        maxLives = cfg.lives;
+        lives = cfg.lives;
+        spawnTimer = mode === "uz-uz" ? 0.25 : 0.4;
+        lineFlash = 0;
+        shakeTime = 0;
+        recoil = 0;
+        recentPrompts = [];
+        fallingWords = [];
+        missedWords = [];
+        projectiles = [];
+        particles = [];
+        floatTexts = [];
+
+        answerInput.placeholder = MODES[mode].placeholder;
+        startOverlay.classList.add("hidden");
+        pauseOverlay.classList.add("hidden");
+        gameOverOverlay.classList.add("hidden");
+        answerInput.value = "";
+        setInputsEnabled(true);
+        answerInput.focus();
+        updateHUD();
+        updateTimerUI();
+        updateDuelHUD();
+        renderLiveBoard();
+        updatePauseIcon(false);
+
+        state = "playing";
+        if (!(isCompetition && mpType === "duel" && !isRoomHost)) {
+          spawnWord();
+          spawnWord();
+        }
+        startLoop();
+      }
+
+      function togglePause() {
+        if (state === "playing") {
+          state = "paused";
+          setInputsEnabled(false);
+          pauseOverlay.classList.remove("hidden");
+          updatePauseIcon(true);
+        } else if (state === "paused") {
+          state = "playing";
+          setInputsEnabled(true);
+          pauseOverlay.classList.add("hidden");
+          answerInput.focus();
+          updatePauseIcon(false);
+          lastTime = performance.now();
+        }
+      }
+
+      function endGame(reason = "lives") {
+        if (isCompetition) {
+          showFinalRanking(reason);
+          return;
+        }
+        state = "gameover";
+        setInputsEnabled(false);
+        const isNew = saveBest(score);
+        sfxGameOver();
+
+        goScore.textContent = score;
+        goHits.textContent = hits;
+        goBest.textContent = bestScore;
+        goBadge.textContent = isNew ? "🏆 Yangi rekord!" : "⚡ O'yin tugadi";
+        goTitle.textContent = isNew ? "Ajoyib natija!" : hits >= 15 ? "Barakalla!" : "Yaxshi urinish!";
+        gameOverOverlay.classList.remove("hidden");
+      }
+
+      function goToMenu() {
+        state = "menu";
+        isCompetition = false;
+        setInputsEnabled(false);
+        updateTimerUI();
+        updateDuelHUD();
+        renderLiveBoard();
+        mpOverlay.classList.add("hidden");
+        rankingOverlay.classList.add("hidden");
+        pauseOverlay.classList.add("hidden");
+        gameOverOverlay.classList.add("hidden");
+        startOverlay.classList.remove("hidden");
+        updatePauseIcon(false);
+        updateMenuPreview();
+      }
+
+      function startLoop() {
+        if (rafId) cancelAnimationFrame(rafId);
+        lastTime = performance.now();
+        rafId = requestAnimationFrame(loop);
+      }
+
+      function loop(now) {
+        const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+        lastTime = now;
+        update(dt);
+        render();
+        rafId = requestAnimationFrame(loop);
+      }
+
+      function update(dt) {
+        for (const s of stars) s.twinkle += dt * s.speed;
+        if (state !== "playing") return;
+
+        recoil = Math.max(0, recoil - dt * 38);
+        lineFlash = Math.max(0, lineFlash - dt * 2.5);
+        shakeTime = Math.max(0, shakeTime - dt);
+
+        if (isCompetition) {
+          timeLeft -= dt;
+          updateTimerUI();
+          if (timeLeft <= 0) {
+            timeLeft = 0;
+            updateTimerUI();
+            endGame("time");
+            return;
+          }
+          if (mpType === "duel" && useDemoBotsCheck.checked && duelOppId === "duel_bot") {
+            duelBotTimer += dt;
+            const botInterval = Math.max(2.6, 5.2 - (level - 1) * 0.25);
+            if (duelBotTimer >= botInterval) {
+              duelBotTimer = 0;
+              const candidates = fallingWords.filter(w => !w.targeted && w.y > 45).sort((a, b) => b.y - a.y);
+              if (candidates.length > 0 && Math.random() < 0.85) {
+                const picked = candidates[0];
+                duelOppHitsCount += 1;
+                duelOppScoreVal += 10 * level;
+                handleRemoteWordKill(picked.id, "Raqib Bot", duelOppHitsCount, duelOppScoreVal);
+              }
+            }
+          } else if (mpType === "group" && useDemoBotsCheck.checked) {
+            botTick += dt;
+            if (botTick >= 2.2) {
+              botTick = 0;
+              DEMO_BOTS.forEach(b => {
+                if (roomPlayers[b.id] && Math.random() < b.speed) {
+                  roomPlayers[b.id].hits += 1;
+                  roomPlayers[b.id].score += 10 * level + (Math.random() < 0.3 ? 10 : 0);
+                }
+              });
+              renderLiveBoard();
+            }
+          }
+        }
+
+        const cfg = DIFF_CONFIG[difficulty];
+        const mCfg = MODES[mode];
+        spawnTimer -= dt;
+        if (spawnTimer <= 0) {
+          spawnWord();
+          const nextInt = Math.max(cfg.spawnMin, cfg.spawnBase - (level - 1) * 0.2) * mCfg.spawnMult;
+          spawnTimer = nextInt * (0.85 + Math.random() * 0.3);
+        }
+
+        const focus = getFocusWord();
+        if (focus) {
+          targetAngle = Math.atan2(focus.y - shooterY, focus.x - shooterX);
+        }
+        let dAng = targetAngle - gunAngle;
+        while (dAng > Math.PI) dAng -= Math.PI * 2;
+        while (dAng < -Math.PI) dAng += Math.PI * 2;
+        gunAngle += dAng * Math.min(1, dt * 11);
+
+        for (let i = fallingWords.length - 1; i >= 0; i--) {
+          const w = fallingWords[i];
+          if (!w.targeted) {
+            w.y += w.speed * dt;
+            if (w.y + w.h / 2 >= defenseY) {
+              fallingWords.splice(i, 1);
+              missWord(w, false);
+              if (state !== "playing") return;
+            }
+          }
+        }
+
+        for (let i = missedWords.length - 1; i >= 0; i--) {
+          missedWords[i].life -= dt;
+          if (missedWords[i].life <= 0) missedWords.splice(i, 1);
+        }
+
+        for (let i = projectiles.length - 1; i >= 0; i--) {
+          const p = projectiles[i];
+          const tIdx = fallingWords.findIndex(w => w.id === p.targetId);
+          if (tIdx === -1) {
+            projectiles.splice(i, 1);
+            continue;
+          }
+          const t = fallingWords[tIdx];
+          p.trail.push({ x: p.x, y: p.y });
+          if (p.trail.length > 7) p.trail.shift();
+
+          const dx = t.x - p.x;
+          const dy = t.y - p.y;
+          const dist = Math.hypot(dx, dy);
+          const step = p.speed * dt;
+
+          if (dist <= step + 12) {
+            fallingWords.splice(tIdx, 1);
+            projectiles.splice(i, 1);
+            destroyWord(t);
+          } else {
+            p.x += (dx / dist) * step;
+            p.y += (dy / dist) * step;
+          }
+        }
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const pt = particles[i];
+          pt.x += pt.vx * dt;
+          pt.y += pt.vy * dt;
+          pt.vy += 110 * dt;
+          pt.life -= dt;
+          if (pt.life <= 0) particles.splice(i, 1);
+        }
+
+        for (let i = floatTexts.length - 1; i >= 0; i--) {
+          const ft = floatTexts[i];
+          ft.y += ft.vy * dt;
+          ft.life -= dt * 1.15;
+          if (ft.life <= 0) floatTexts.splice(i, 1);
+        }
+      }
+
+      function roundRect(x, y, w, h, r) {
+        const rad = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + rad, y);
+        ctx.arcTo(x + w, y, x + w, y + h, rad);
+        ctx.arcTo(x + w, y + h, x, y + h, rad);
+        ctx.arcTo(x, y + h, x, y, rad);
+        ctx.arcTo(x, y, x + w, y, rad);
+        ctx.closePath();
+      }
+
+      function drawShooter() {
+        ctx.save();
+        ctx.translate(shooterX, shooterY);
+
+        ctx.fillStyle = "#2563eb";
+        roundRect(-16, -2, 32, 24, 9);
+        ctx.fill();
+
+        ctx.fillStyle = "#f5d0b5";
+        ctx.beginPath();
+        ctx.arc(0, -13, 12, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#1e293b";
+        ctx.beginPath();
+        ctx.arc(0, -16, 12.2, Math.PI, 0, false);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "#334155";
+        roundRect(-13, -18, 26, 4.5, 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#0f172a";
+        ctx.beginPath();
+        ctx.arc(-4, -12, 1.5, 0, Math.PI * 2);
+        ctx.arc(4, -12, 1.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.save();
+        ctx.rotate(gunAngle);
+        const rx = -recoil;
+
+        const gunStroke = mode === "uz-uz" ? "#f97316" : "#22d3ee";
+        ctx.fillStyle = "#0f172a";
+        ctx.strokeStyle = gunStroke;
+        ctx.lineWidth = 2.6;
+        ctx.shadowColor = gunStroke;
+        ctx.shadowBlur = 12;
+        roundRect(4 + rx, -5.5, 34, 11, 5.5);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#0f172a";
+        ctx.beginPath();
+        ctx.arc(rx, 0, 12.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.restore();
+      }
+
+      function render() {
+        ctx.save();
+        if (shakeTime > 0) {
+          ctx.translate((Math.random() * 2 - 1) * shakeIntensity, (Math.random() * 2 - 1) * shakeIntensity);
+        }
+
+        const bg = ctx.createLinearGradient(0, 0, 0, height);
+        bg.addColorStop(0, "#121830");
+        bg.addColorStop(0.7, "#161d38");
+        bg.addColorStop(1, "#0f1428");
+        ctx.fillStyle = bg;
+        ctx.fillRect(-10, -10, width + 20, height + 20);
+
+        for (const s of stars) {
+          const a = s.alpha * (0.65 + 0.35 * Math.sin(s.twinkle));
+          ctx.fillStyle = `rgba(226, 232, 240, ${a.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        if (lineFlash > 0) {
+          const fg = ctx.createLinearGradient(0, defenseY - 25, 0, height);
+          fg.addColorStop(0, `rgba(244, 63, 94, ${0.22 * lineFlash})`);
+          fg.addColorStop(1, "rgba(244, 63, 94, 0)");
+          ctx.fillStyle = fg;
+          ctx.fillRect(0, defenseY - 25, width, height - defenseY + 25);
+        }
+
+        ctx.save();
+        ctx.strokeStyle = lineFlash > 0.1 ? "#fb7185" : "rgba(244, 63, 94, 0.72)";
+        ctx.lineWidth = lineFlash > 0.1 ? 3 : 2;
+        ctx.setLineDash([8, 8]);
+        ctx.beginPath();
+        ctx.moveTo(0, defenseY);
+        ctx.lineTo(width, defenseY);
+        ctx.stroke();
+        ctx.restore();
+
+        for (const mw of missedWords) {
+          const alpha = Math.min(1, mw.life / 0.8);
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.font = "italic 600 16px Inter, system-ui, sans-serif";
+          const w = Math.max(70, ctx.measureText(mw.text).width + 26);
+          const h = 34;
+          roundRect(mw.x - w / 2, mw.y - h / 2, w, h, 10);
+          ctx.fillStyle = "rgba(88, 18, 36, 0.72)";
+          ctx.fill();
+          ctx.lineWidth = 1.6;
+          ctx.strokeStyle = "rgba(244, 63, 94, 0.85)";
+          ctx.stroke();
+          ctx.fillStyle = "#fda4af";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(mw.text, mw.x, mw.y + 0.5);
+          ctx.restore();
+        }
+
+        const focus = state === "playing" ? getFocusWord() : null;
+        for (const w of fallingWords) {
+          const isFocus = focus && focus.id === w.id;
+          ctx.save();
+
+          let fill = "rgba(38, 45, 72, 0.86)";
+          let stroke = "rgba(148, 163, 184, 0.3)";
+          let lineW = 1.5;
+          let glowColor = "transparent";
+          let blur = 0;
+
+          if (w.targeted) {
+            fill = "rgba(6, 78, 59, 0.92)";
+            stroke = "#34d399";
+            lineW = 2.4;
+            glowColor = "rgba(52, 211, 153, 0.5)";
+            blur = 16;
+          } else if (isFocus) {
+            fill = "rgba(42, 42, 66, 0.94)";
+            stroke = "#f97316";
+            lineW = 2.6;
+            glowColor = "rgba(249, 115, 22, 0.65)";
+            blur = 18;
+          }
+
+          ctx.shadowColor = glowColor;
+          ctx.shadowBlur = blur;
+          roundRect(w.x - w.w / 2, w.y - w.h / 2, w.w, w.h, 11);
+          ctx.fillStyle = fill;
+          ctx.fill();
+          ctx.lineWidth = lineW;
+          ctx.strokeStyle = stroke;
+          ctx.stroke();
+
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = "#f8fafc";
+          ctx.font = "700 18px Inter, system-ui, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(w.prompt, w.x, w.y + 0.5);
+          ctx.restore();
+        }
+
+        for (const p of projectiles) {
+          if (p.trail.length > 1) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(p.trail[0].x, p.trail[0].y);
+            for (const pt of p.trail) ctx.lineTo(pt.x, pt.y);
+            ctx.lineTo(p.x, p.y);
+            ctx.strokeStyle = mode === "uz-uz" ? "rgba(249, 115, 22, 0.85)" : "rgba(34, 211, 238, 0.85)";
+            ctx.lineWidth = 4;
+            ctx.lineCap = "round";
+            ctx.shadowColor = mode === "uz-uz" ? "#f97316" : "#22d3ee";
+            ctx.shadowBlur = 14;
+            ctx.stroke();
+            ctx.restore();
+          }
+          ctx.save();
+          ctx.fillStyle = "#fff";
+          ctx.shadowColor = mode === "uz-uz" ? "#f97316" : "#22d3ee";
+          ctx.shadowBlur = 16;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 4.6, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        drawShooter();
+
+        for (const pt of particles) {
+          const a = Math.max(0, pt.life / pt.maxLife);
+          ctx.globalAlpha = a;
+          ctx.fillStyle = pt.color;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, pt.size * a + 0.6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        for (const ft of floatTexts) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, ft.life);
+          ctx.font = "800 17px Inter, system-ui, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillStyle = ft.color;
+          ctx.fillText(ft.text, ft.x, ft.y);
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      // Listeners
+      modeBtns.forEach(btn => {
+        btn.addEventListener("click", () => {
+          modeBtns.forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          mode = btn.dataset.mode;
+          updateMenuPreview();
+        });
+      });
+
+      diffBtns.forEach(btn => {
+        btn.addEventListener("click", () => {
+          diffBtns.forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          difficulty = btn.dataset.diff;
+          updateMenuPreview();
+        });
+      });
+
+      startBtn.addEventListener("click", () => startGame(false));
+      openMpBtn.addEventListener("click", openMpLobby);
+      mpSideBtn.addEventListener("click", openMpLobby);
+      closeMpBtn.addEventListener("click", () => {
+        mpOverlay.classList.add("hidden");
+        startOverlay.classList.remove("hidden");
+      });
+      tabDuelBtn.addEventListener("click", () => setMpTab("duel"));
+      tabGroupBtn.addEventListener("click", () => setMpTab("group"));
+      durBtns.forEach(btn => {
+        btn.addEventListener("click", () => {
+          durBtns.forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          duelDuration = parseInt(btn.dataset.dur, 10) || 180;
+          setMpTab("duel");
+        });
+      });
+
+      newRoomBtn.addEventListener("click", () => {
+        roomCode = "SOZ-" + Math.floor(1000 + Math.random() * 9000);
+        roomPlayers = { [playerId]: { id: playerId, name: getPlayerName(), score: 0, hits: 0, isBot: false } };
+        connectBroadcast();
+        if (useDemoBotsCheck.checked) {
+          DEMO_BOTS.forEach(b => roomPlayers[b.id] = { id: b.id, name: b.name, score: 0, hits: 0, isBot: true });
+        }
+        renderQR();
+        renderLobbyPlayers();
+      });
+      copyLinkBtn.addEventListener("click", copyRoomLink);
+      useDemoBotsCheck.addEventListener("change", () => {
+        syncLobbyBots();
+        renderLobbyPlayers();
+      });
+      startCompBtn.addEventListener("click", startCompetition);
+      compAgainBtn.addEventListener("click", startCompetition);
+      compNextPlayerBtn.addEventListener("click", () => {
+        saveRoomScores();
+        playerId = "p_" + Math.random().toString(36).slice(2, 9);
+        playerNameInput.value = "O'quvchi " + (Object.values(roomPlayers).filter(p => !p.isBot).length + 1);
+        rankingOverlay.classList.add("hidden");
+        openMpLobby();
+      });
+      rankMenuBtn.addEventListener("click", goToMenu);
+      resumeBtn.addEventListener("click", togglePause);
+      restartFromPauseBtn.addEventListener("click", () => startGame(isCompetition));
+      menuFromPauseBtn.addEventListener("click", goToMenu);
+      retryBtn.addEventListener("click", () => startGame(false));
+      menuBtn.addEventListener("click", goToMenu);
+      menuSideBtn.addEventListener("click", goToMenu);
+      pauseBtn.addEventListener("click", togglePause);
+      skipBtn.addEventListener("click", () => { ensureAudio(); skipClosest(); });
+
+      soundBtn.addEventListener("click", () => {
+        ensureAudio();
+        muted = !muted;
+        soundBtn.textContent = muted ? "🔇 Ovoz: O'chiq" : "🔊 Ovoz: Yoniq";
+      });
+
+      answerInput.addEventListener("input", () => {
+        ensureAudio();
+        tryMatch(true);
+      });
+
+      answerInput.addEventListener("keydown", e => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          ensureAudio();
+          tryMatch(false);
+        }
+      });
+
+      window.addEventListener("keydown", e => {
+        if (e.key === "Escape" && (state === "playing" || state === "paused")) {
+          e.preventDefault();
+          togglePause();
+        } else if (e.key === "Enter" && state === "gameover") {
+          startGame();
+        }
+      });
+
+      window.addEventListener("load", () => {
+        parseHashRoom();
+        renderTopics();
+        updateMenuPreview();
+        resize();
+        updateHUD();
+        startLoop();
+      });
+    })();
+  </script>
+</body>
+</html>
