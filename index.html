@@ -45,9 +45,13 @@
       grid-template-columns: 238px minmax(0, 1fr);
       gap: 14px;
       width: 100%;
-      height: 100dvh;
+      height: var(--app-height, 100dvh);
       padding: 14px;
       overflow: hidden;
+      position: fixed;
+      top: var(--app-offset-top, 0px);
+      left: 0;
+      right: 0;
     }
 
     /* Left Sidebar */
@@ -1000,6 +1004,67 @@
       .live-board { width: 138px; padding: 6px 8px; }
     }
 
+    /* Compact mobile keyboard mode (toggled via visualViewport) */
+    body.kb-open .layout {
+      padding: 6px 8px;
+      gap: 6px;
+    }
+    body.kb-open .arena-col {
+      gap: 6px;
+    }
+    body.kb-open .mobile-hud {
+      padding: 5px 10px;
+      border-radius: 10px;
+    }
+    body.kb-open .m-stat {
+      font-size: 12px;
+    }
+    body.kb-open .stage {
+      border-radius: 14px;
+    }
+    body.kb-open .answer-input {
+      height: 42px;
+      border-radius: 12px;
+      font-size: 16px; /* keeps iOS from auto-zooming */
+      padding: 0 12px 0 36px;
+    }
+    body.kb-open .input-icon {
+      left: 11px;
+      font-size: 14px;
+    }
+    body.kb-open .skip-btn {
+      height: 42px;
+      padding: 0 10px;
+      font-size: 12.5px;
+      border-radius: 12px;
+    }
+    body.kb-open .pause-fab {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+    }
+    body.kb-open .comp-timer {
+      top: 6px;
+      font-size: 13px;
+      padding: 3px 11px;
+    }
+    body.kb-open .duel-hud {
+      top: 6px;
+      left: 6px;
+      right: 6px;
+    }
+    body.kb-open .duel-side {
+      padding: 3px 8px;
+      border-radius: 9px;
+    }
+    body.kb-open .duel-side .d-name {
+      font-size: 11px;
+      max-width: 72px;
+    }
+    body.kb-open .duel-side .d-hits {
+      font-size: 14px;
+    }
+
     /* Responsive mobile */
     @media (max-width: 780px) {
       .layout {
@@ -1755,9 +1820,10 @@
         canvas.height = Math.floor(height * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-        defenseY = height - 86;
+        const compactKb = document.body.classList.contains("kb-open");
+        defenseY = height - (compactKb ? 58 : 86);
         shooterX = width / 2;
-        shooterY = height - 38;
+        shooterY = height - (compactKb ? 26 : 38);
         initStars();
 
         for (const w of fallingWords) {
@@ -1766,7 +1832,29 @@
         render();
       }
 
-      window.addEventListener("resize", resize);
+      function syncVisualViewport() {
+        const vv = window.visualViewport;
+        const vHeight = vv ? vv.height : window.innerHeight;
+        const vTop = vv ? vv.offsetTop : 0;
+        document.documentElement.style.setProperty("--app-height", `${Math.round(vHeight)}px`);
+        document.documentElement.style.setProperty("--app-offset-top", `${Math.round(vTop)}px`);
+
+        const isNarrow = window.innerWidth <= 780;
+        const kbOpen = isNarrow && ((window.innerHeight - vHeight > 110) || (vHeight < 520 && document.activeElement === answerInput));
+        const changed = document.body.classList.contains("kb-open") !== kbOpen;
+        document.body.classList.toggle("kb-open", kbOpen);
+        if (changed || vv) {
+          resize();
+        }
+      }
+
+      window.addEventListener("resize", syncVisualViewport);
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener("resize", syncVisualViewport);
+        window.visualViewport.addEventListener("scroll", syncVisualViewport);
+      }
+      answerInput.addEventListener("focus", () => setTimeout(syncVisualViewport, 120));
+      answerInput.addEventListener("blur", () => setTimeout(syncVisualViewport, 150));
 
       function renderHearts() {
         heartsGrid.innerHTML = "";
@@ -2831,6 +2919,9 @@
       function drawShooter() {
         ctx.save();
         ctx.translate(shooterX, shooterY);
+        if (document.body.classList.contains("kb-open")) {
+          ctx.scale(0.8, 0.8);
+        }
 
         ctx.fillStyle = "#2563eb";
         roundRect(-16, -2, 32, 24, 9);
@@ -3136,6 +3227,7 @@
         parseHashRoom();
         renderTopics();
         updateMenuPreview();
+        syncVisualViewport();
         resize();
         updateHUD();
         startLoop();
