@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>So'z Yomg'iri — O'zbekcha-Inglizcha O'yin</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <style>
     :root {
       --bg-deep: #0b1021;
@@ -1196,11 +1198,14 @@
             </div>
 
             <!-- Shared players list -->
-            <div class="section-title">Xonadagi ishtirokchilar</div>
+            <div class="section-title" style="display:flex;justify-content:space-between;align-items:center;">
+              <span>Xonadagi ishtirokchilar</span>
+              <span id="fbStatusEl" style="color:#34d399;font-size:10.5px;text-transform:none;letter-spacing:0;">● Jonli ulanish tayyor</span>
+            </div>
             <div class="players-chips" id="lobbyPlayersEl"></div>
 
             <label class="bot-check">
-              <input type="checkbox" id="useDemoBotsCheck" checked />
+              <input type="checkbox" id="useDemoBotsCheck" />
               <span id="botCheckLabel">Raqib bot bilan sinash (1v1)</span>
             </label>
 
@@ -1491,6 +1496,7 @@
       const roomLinkInput = document.getElementById("roomLinkInput");
       const copyLinkBtn = document.getElementById("copyLinkBtn");
       const lobbyPlayersEl = document.getElementById("lobbyPlayersEl");
+      const fbStatusEl = document.getElementById("fbStatusEl");
       const useDemoBotsCheck = document.getElementById("useDemoBotsCheck");
       const startCompBtn = document.getElementById("startCompBtn");
       const closeMpBtn = document.getElementById("closeMpBtn");
@@ -1608,6 +1614,24 @@
       let playerId = "p_" + Math.random().toString(36).slice(2, 9);
       let bc = null;
       let botTick = 0;
+
+      // Firebase Realtime Database (real cross-device multiplayer)
+      const FIREBASE_DB_URL = "https://english-boy-5cc47-default-rtdb.firebaseio.com";
+      const SITE_BASE_URL = "https://abbos8480.github.io/English-BOY/";
+      let fbDb = null;
+      let fbRoomRef = null;
+      let fbReady = false;
+      try {
+        if (typeof firebase !== "undefined" && firebase.initializeApp) {
+          if (!firebase.apps.length) {
+            firebase.initializeApp({ databaseURL: FIREBASE_DB_URL });
+          }
+          fbDb = firebase.database();
+          fbReady = true;
+        }
+      } catch (e) {
+        fbReady = false;
+      }
 
       const DEMO_BOTS = [
         { id: "bot_1", name: "Aziza", speed: 0.42 },
@@ -1851,14 +1875,14 @@
           targeted: false
         };
         fallingWords.push(wordObj);
-        if (isCompetition && mpType === "duel" && isRoomHost && bc) {
-          try {
-            bc.postMessage({
-              type: "spawn",
-              id: playerId,
-              word: { id: newId, prompt: ch.prompt, answers: ch.answers, reveal: ch.reveal, xRatio: x / Math.max(1, width), speed: wordObj.speed }
-            });
-          } catch (e) {}
+        if (isCompetition && mpType === "duel" && isRoomHost) {
+          const wPayload = { id: newId, prompt: ch.prompt, answers: ch.answers, reveal: ch.reveal, xRatio: x / Math.max(1, width), speed: wordObj.speed };
+          if (fbRoomRef) {
+            try { fbRoomRef.child("words/" + newId).set(wPayload); } catch (e) {}
+          }
+          if (bc) {
+            try { bc.postMessage({ type: "spawn", id: playerId, word: wPayload }); } catch (e) {}
+          }
         }
       }
 
@@ -1967,6 +1991,16 @@
         if (isCompetition) {
           if (mpType === "duel") {
             updateDuelHUD();
+            if (fbRoomRef) {
+              try {
+                fbRoomRef.child("words/" + word.id).update({
+                  killedBy: playerId,
+                  killedByName: getPlayerName(),
+                  killedByHits: hits,
+                  killedByScore: score
+                });
+              } catch (e) {}
+            }
             if (bc) {
               try {
                 bc.postMessage({ type: "kill", id: playerId, wordId: word.id, name: getPlayerName(), hits, score });
@@ -2047,7 +2081,7 @@
       function buildRoomLink() {
         const base = window.location.href.startsWith("http")
           ? window.location.href.split("#")[0]
-          : "https://soz-yomgiri.uz/index.html";
+          : SITE_BASE_URL;
         const t = mpType === "duel" ? duelDuration : COMP_DURATION;
         return `${base}#room=${encodeURIComponent(roomCode)}&type=${mpType}&mode=${mode}&diff=${difficulty}&topic=${topic}&t=${t}`;
       }
@@ -2075,7 +2109,121 @@
         }
       }
 
+      function disconnectFirebaseRoom() {
+        try {
+          if (fbRoomRef) {
+            fbRoomRef.child("meta").off();
+            fbRoomRef.child("players").off();
+            fbRoomRef.child("words").off();
+            fbRoomRef = null;
+          }
+        } catch (e) {}
+      }
+
+      function connectFirebaseRoom() {
+        if (!fbReady || !fbDb) {
+          if (fbStatusEl) {
+            fbStatusEl.textContent = "○ Lokal rejim";
+            fbStatusEl.style.color = "#fbbf24";
+          }
+          return;
+        }
+        try {
+          disconnectFirebaseRoom();
+          fbRoomRef = fbDb.ref("rooms/" + roomCode);
+          if (fbStatusEl) {
+            fbStatusEl.textContent = "● Onlayn ulandi";
+            fbStatusEl.style.color = "#34d399";
+          }
+
+          // Register myself in the room immediately
+          fbRoomRef.child("players/" + playerId).set({
+            id: playerId,
+            name: getPlayerName(),
+            score: score || 0,
+            hits: hits || 0,
+            updatedAt: Date.now()
+          });
+
+          // Listen to all players (live lobby & live ranking & duel opponent)
+          fbRoomRef.child("players").on("value", (snap) => {
+            const val = snap.val() || {};
+            // Keep local bots if enabled
+            const next = {};
+            for (const k of Object.keys(roomPlayers)) {
+              if (roomPlayers[k].isBot) next[k] = roomPlayers[k];
+            }
+            for (const pid of Object.keys(val)) {
+              const p = val[pid];
+              if (!p || !p.id) continue;
+              next[pid] = {
+                id: p.id,
+                name: p.name || "O'yinchi",
+                score: p.score || 0,
+                hits: p.hits || 0,
+                isBot: false
+              };
+              if (mpType === "duel" && pid !== playerId) {
+                duelOppId = pid;
+                duelOppNameText = p.name || "Raqib";
+                duelOppHitsCount = p.hits || 0;
+                duelOppScoreVal = p.score || 0;
+              }
+            }
+            roomPlayers = next;
+            renderLobbyPlayers();
+            renderLiveBoard();
+            updateDuelHUD();
+          });
+
+          // Listen to room start signal
+          fbRoomRef.child("meta").on("value", (snap) => {
+            const meta = snap.val();
+            if (!meta) return;
+            if (meta.started && meta.hostId && meta.hostId !== playerId && state !== "playing") {
+              mpType = meta.type || mpType;
+              if (meta.mode && MODES[meta.mode]) mode = meta.mode;
+              if (meta.diff && DIFF_CONFIG[meta.diff]) difficulty = meta.diff;
+              if (meta.topic && TOPICS.some(x => x.id === meta.topic)) topic = meta.topic;
+              if (meta.dur) {
+                if (mpType === "duel") duelDuration = meta.dur;
+                timeLeft = meta.dur;
+              }
+              isCompetition = true;
+              isRoomHost = false;
+              mpOverlay.classList.add("hidden");
+              rankingOverlay.classList.add("hidden");
+              startOverlay.classList.add("hidden");
+              startGame(true, true);
+            }
+          });
+
+          // Shared words for Duel (1v1)
+          fbRoomRef.child("words").on("child_added", (snap) => {
+            if (!isCompetition || mpType !== "duel") return;
+            const w = snap.val();
+            if (!w || w.killedBy) return;
+            if (state === "playing" && !isRoomHost) {
+              spawnSharedWord(w);
+            }
+          });
+
+          fbRoomRef.child("words").on("child_changed", (snap) => {
+            if (!isCompetition || mpType !== "duel") return;
+            const w = snap.val();
+            if (!w || !w.killedBy || w.killedBy === playerId) return;
+            handleRemoteWordKill(w.id, w.killedByName || "Raqib", w.killedByHits, w.killedByScore);
+          });
+        } catch (e) {
+          if (fbStatusEl) {
+            fbStatusEl.textContent = "○ Ulanish xatosi";
+            fbStatusEl.style.color = "#fb7185";
+          }
+        }
+      }
+
       function connectBroadcast() {
+        connectFirebaseRoom();
         try {
           if (bc) bc.close();
           if (typeof BroadcastChannel !== "undefined") {
@@ -2118,6 +2266,17 @@
       function broadcastScore() {
         if (!isCompetition) return;
         roomPlayers[playerId] = { id: playerId, name: getPlayerName(), score, hits, isBot: false };
+        if (fbRoomRef) {
+          try {
+            fbRoomRef.child("players/" + playerId).set({
+              id: playerId,
+              name: getPlayerName(),
+              score,
+              hits,
+              updatedAt: Date.now()
+            });
+          } catch (e) {}
+        }
         try {
           if (bc) bc.postMessage({ type: "score", id: playerId, name: getPlayerName(), score, hits });
         } catch (e) {}
@@ -2300,6 +2459,21 @@
         sharedSeq = 1;
         syncLobbyBots();
         roomPlayers[playerId] = { id: playerId, name: getPlayerName(), score: 0, hits: 0, isBot: false };
+        if (fbRoomRef) {
+          try {
+            if (mpType === "duel") fbRoomRef.child("words").remove();
+            fbRoomRef.child("meta").set({
+              type: mpType,
+              mode,
+              diff: difficulty,
+              topic,
+              dur: timeLeft,
+              hostId: playerId,
+              started: true,
+              startedAt: Date.now()
+            });
+          } catch (e) {}
+        }
         if (mpType === "duel" && bc) {
           try { bc.postMessage({ type: "duel_start", id: playerId, dur: duelDuration }); } catch (e) {}
         }
@@ -2958,12 +3132,16 @@
       });
 
       window.addEventListener("load", () => {
+        const hasRoomHash = window.location.hash && window.location.hash.includes("room=");
         parseHashRoom();
         renderTopics();
         updateMenuPreview();
         resize();
         updateHUD();
         startLoop();
+        if (hasRoomHash) {
+          openMpLobby();
+        }
       });
     })();
   </script>
